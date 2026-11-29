@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Aslan Crowe Roller</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: sticky state bar (toggles + last roll) over tabbed panels of roll buttons, roll log below. */
+:root {
+  --bg: #eef0ee;
+  --surface: #f9faf8;
+  --ink: #1d2430;
+  --muted: #5d6675;
+  --line: #cfd5d2;
+  --accent: #8e2330;
+  --accent-soft: #f3dfe1;
+  --brass: #8a6a24;
+  --good: #2e6b45;
+  --bad: #9a2a20;
+  --on: #1d2430;
+  --on-ink: #f4f1e8;
+  --display: "IM Fell English SC", Georgia, serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a1f28; --ink: #e8e4da; --muted: #9aa2ad; --line: #2e3540;
+    --accent: #e0707c; --accent-soft: #3a1f25; --brass: #d3b267; --good: #6fc08e; --bad: #f08a7e;
+    --on: #e8e4da; --on-ink: #12161d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a1f28; --ink: #e8e4da; --muted: #9aa2ad; --line: #2e3540;
+  --accent: #e0707c; --accent-soft: #3a1f25; --brass: #d3b267; --good: #6fc08e; --bad: #f08a7e;
+  --on: #e8e4da; --on-ink: #12161d; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.4;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 40px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 1.7rem; margin: 0; letter-spacing: .02em; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 400; font-size: 1.15rem; margin: 0; letter-spacing: .03em; }
+.sub { color: var(--muted); font-size: .85rem; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { padding-top: 14px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; justify-content: space-between; }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  padding-block: 8px; display: grid; gap: 8px; border-bottom: 1px solid var(--line);
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 11px;
+  font-size: .85rem; display: inline-flex; gap: 6px; align-items: center;
+}
+.chip[aria-pressed="true"] { background: var(--on); color: var(--on-ink); border-color: var(--on); }
+.chip.harp[aria-pressed="true"] { background: #5b3b75; border-color: #5b3b75; color: #f4eefa; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: .85rem; }
+.seg button { border: 0; background: var(--surface); padding: 5px 10px; }
+.seg button[aria-pressed="true"] { background: var(--bad); color: #fff; }
+.seg button[data-mil][aria-pressed="true"] { background: var(--good); }
+.seg span { padding: 5px 8px; color: var(--muted); background: var(--surface); }
+.round { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; font-size: .85rem; }
+.round button { border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 999px; padding: 5px 12px; }
+
+.result {
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 6px; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; min-height: 72px;
+}
+.result .big { font-family: var(--mono); font-size: 2.3rem; font-weight: 600; line-height: 1; grid-row: span 2; min-width: 3.2ch; text-align: center; }
+.result .what { font-weight: 600; }
+.result .how { color: var(--muted); font-size: .88rem; min-width: 0; overflow-wrap: anywhere; }
+.verdict-good { color: var(--good); font-weight: 600; }
+.verdict-bad { color: var(--bad); font-weight: 600; }
+.crit { color: var(--brass); font-weight: 600; }
+.result .acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.mini { border: 1px solid var(--line); background: transparent; border-radius: 6px; padding: 3px 9px; font-size: .8rem; }
+.mini:disabled { opacity: .45; cursor: not-allowed; }
+
+.res { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+.rbox { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; display: grid; gap: 2px; text-align: center; }
+.rbox .lbl { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.rbox .val { font-family: var(--mono); font-weight: 600; font-size: 1.05rem; }
+.rbox .val small { color: var(--muted); font-weight: 500; font-size: .75rem; }
+.rbox .pm { display: flex; justify-content: center; gap: 4px; }
+.rbox .pm button { border: 1px solid var(--line); background: transparent; border-radius: 4px; width: 26px; height: 22px; line-height: 1; padding: 0; }
+.rbox.low .val { color: var(--bad); }
+
+.rest { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rest select { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 2px 4px; }
+nav.tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+nav.tabs button { border: 0; background: transparent; padding: 8px 12px; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; font-family: var(--display); font-size: 1rem; letter-spacing: .03em; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+.panel { display: grid; gap: 14px; }
+.group { display: grid; gap: 8px; }
+.group > p { margin: 0; color: var(--muted); font-size: .85rem; max-width: 65ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.roll {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 9px 11px;
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; text-align: left; align-items: center;
+}
+.roll:hover:not(:disabled) { border-color: var(--accent); }
+.roll:active:not(:disabled) { background: var(--accent-soft); }
+.roll .n { font-weight: 600; }
+.roll .v { font-family: var(--mono); font-weight: 600; font-size: 1.05rem; grid-row: span 2; }
+.roll .d { color: var(--muted); font-size: .78rem; }
+.roll.under .v::before { content: "≤"; margin-right: 2px; color: var(--muted); font-weight: 500; }
+.roll:disabled { opacity: .45; cursor: not-allowed; }
+.roll.primary { border-color: var(--accent); }
+.field { display: inline-flex; gap: 6px; align-items: center; font-size: .88rem; flex-wrap: wrap; }
+.field input { width: 70px; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 4px 6px; font-family: var(--mono); }
+.note { font-size: .82rem; color: var(--muted); }
+.warn { color: var(--bad); font-size: .85rem; }
+.dc { font-family: var(--mono); font-weight: 600; }
+table.songs { width: 100%; border-collapse: collapse; font-size: .88rem; }
+table.songs td, table.songs th { border-bottom: 1px solid var(--line); padding: 6px 6px; vertical-align: top; text-align: left; }
+table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+.tbl { overflow-x: auto; }
+
+.log { display: grid; gap: 6px; }
+.log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.log li { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: .86rem; display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+.log li .t { font-family: var(--mono); font-weight: 600; min-width: 3ch; text-align: right; }
+.log li .x { min-width: 0; overflow-wrap: anywhere; }
+.log .head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .result.flash { animation: flash .35s ease-out; }
+  @keyframes flash { from { background: var(--accent-soft); } to { background: var(--surface); } }
+}
+@media (max-width: 520px) {
+  .round { margin-left: 0; }
+  .result .big { font-size: 2rem; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Aslan Crowe</h1>
+      <div class="sub">Bard 21 (Master) · Bushi 4 · White Swan · Vanaheim</div>
+    </div>
+    <div class="sub">Tap a roll. Bonuses follow the switches below.</div>
+  </header>
+
+  <div class="bar" id="bar">
+    <div class="chips" id="toggles"></div>
+    <div class="result" id="result" aria-live="polite">
+      <div class="big" id="r-big">–</div>
+      <div class="what" id="r-what">Ready</div>
+      <div class="how" id="r-how">Switch on what is active (Tekken, Insight, Dance, War) and tap any roll.</div>
+      <div class="acts">
+        <button class="mini" id="luck" type="button">Luck reroll (keep better)</button>
+        <button class="mini" id="copy" type="button">Copy for Discord</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="res" id="res" aria-label="Resources"></section>
+  <section class="rest" aria-label="Rest and reset">
+    <button type="button" class="mini" id="r-short">Short rest</button>
+    <label class="field" for="r-pe">PE back <select id="r-pe"><option value="1">1d6</option><option value="2">2d6</option><option value="full">all</option></select></label>
+    <button type="button" class="mini" id="r-long">Long rest (8 h)</button>
+    <button type="button" class="mini" id="r-reset">Reset all to max</button>
+  </section>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="panels"></main>
+
+  <section class="log">
+    <div class="head"><h2>Roll log</h2><button class="mini" id="clearlog" type="button">Clear log</button></div>
+    <ol id="log"></ol>
+  </section>
+</div>
+
+<script>
+(() => {
+  // ---------- state ----------
+  const KEY = "aslan-roller-v1";
+  const MAX = { hp: 17, lp: 19, pe: 19, me: 212, void: 4, luck: 2, san: 16 };
+  const defaults = {
+    insight: true, tekken: true, dance: false, song: null, kiDef: false, harp: false, wound: 0,
+    autoPay: true, tab: "attack", danceLeft: 0, round: 1,
+    used: { dodge: 0, parry: 0, block: 0 },
+    advUsed: false, advNext: false,
+    res: { hp: 17, lp: 19, pe: 19, me: 212, ki: 16, void: 4, luck: 2, corr: 6, san: 16 },
+  };
+  let S;
+  try { S = Object.assign(structuredClone(defaults), JSON.parse(localStorage.getItem(KEY) || "{}")); }
+  catch (e) { S = structuredClone(defaults); }
+  S.res = Object.assign(structuredClone(defaults.res), S.res || {});
+  S.used = Object.assign(structuredClone(defaults.used), S.used || {});
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  // ---------- dice ----------
+  const die = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % n); };
+  const roll = (count, sides) => Array.from({ length: count }, () => die(sides));
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const sgn = (n) => (n >= 0 ? "+" + n : "−" + Math.abs(n));
+
+  // ---------- derived numbers ----------
+  function D() {
+    const kiMax = S.insight ? 16 : 15;
+    const tek = S.tekken && S.res.ki >= 1;
+    const wisMod = S.insight ? 6 : 5;
+    const EX = S.res.pe <= 0 ? -6 : 0;
+    const W = S.wound + EX;
+    const MT = S.mil || 0;   // Military Training: +1 beside a trained ally, +2 with 3+ in a line
+    const bardLvl = S.harp ? 26 : 21;
+    const war = S.song === "War" ? Math.min(6, Math.max(1, Math.floor(bardLvl / 5))) : 0;
+    const warDef = S.dance ? war : 0;
+    const dodgeType = (S.dance || S.kiDef) ? 4 : 0;
+    const dc = 10 + 6 + Math.floor(bardLvl / 2) + 1;
+    return {
+      kiMax, tek, wisMod, W, EX, war, warDef,
+      int: S.insight ? 17 : 15, wis: S.insight ? 22 : 20,
+      MT,
+      atk: 10 + 6 + (tek ? 2 : 0) + war + MT + W,
+      bow: 10 + 6 + war + MT + W,
+      pen: tek ? 2 : 0,
+      dodge: 10 + 6 + 1 + (tek ? wisMod : 0) + dodgeType + warDef + MT + W,
+      parry: 10 + 6 + (tek ? 2 + wisMod : 0) + warDef + MT + W,
+      block: 10 + 3 + (tek ? 2 : 0) + warDef + MT + W,
+      fort: 4 + 4 + 3 + 1 + EX,
+      ref: 4 + 6 + 3 + W,
+      will: 4 + wisMod + 3 + EX,
+      init: 6,
+      dc, counter: bardLvl + 6 + W, notes: S.harp ? 18 : 12, mitig: Math.floor(bardLvl / 2),
+      free: { dodge: 4, parry: 2, block: 1 },
+    };
+  }
+
+  // ---------- result + log ----------
+  const elBig = document.getElementById("r-big"), elWhat = document.getElementById("r-what"), elHow = document.getElementById("r-how");
+  const elRes = document.getElementById("result");
+  let last = null;          // last single d20 roll, for Luck
+  let lastText = "";
+  const logItems = [];
+
+  function show(big, what, howHTML, text) {
+    elBig.textContent = big; elWhat.textContent = what; elHow.innerHTML = howHTML;
+    elRes.classList.remove("flash"); void elRes.offsetWidth; elRes.classList.add("flash");
+    lastText = text;
+    logItems.unshift({ big: String(big), text });
+    if (logItems.length > 40) logItems.pop();
+    renderLog();
+    document.getElementById("luck").disabled = !(last && S.res.luck > 0);
+  }
+  function renderLog() {
+    const ol = document.getElementById("log");
+    ol.innerHTML = logItems.map((i) => `<li><span class="t">${i.big}</span><span class="x">${esc(i.text)}</span></li>`).join("")
+      || `<li><span class="t">·</span><span class="x">No rolls yet this session.</span></li>`;
+  }
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // pay costs
+  function pay(costs) {
+    if (!S.autoPay) return "";
+    const short = [];
+    for (const [k, v] of Object.entries(costs)) {
+      if (S.res[k] < v) short.push(k.toUpperCase());
+      S.res[k] = Math.max(0, S.res[k] - v);
+    }
+    save(); renderRes(); renderAll();
+    const paid = Object.entries(costs).map(([k, v]) => `−${v} ${k.toUpperCase()}`).join(", ");
+    const exh = costs.pe && S.res.pe === 0 ? " PE is 0: Exhausted (−6 to everything, no Full Attack)." : "";
+    return (short.length ? ` · Paid ${paid} (not enough ${short.join("/")}!)` : ` · Paid ${paid}`) + exh;
+  }
+
+  // roll-high d20 + mod
+  function high(name, mod, extra = "", opts = {}) {
+    const d = die(20);
+    last = { kind: "high", name, mod, d, extra };
+    const tot = d + mod;
+    const tag = d === 20 ? ` <span class="crit">Natural 20</span>` : d === 1 ? ` <span class="verdict-bad">Natural 1</span>` : "";
+    show(tot, name, `d20 <b class="num">${d}</b> ${sgn(mod)} = <b class="num">${tot}</b>${tag}${extra}`,
+      `${name}: d20 ${d} ${sgn(mod)} = ${tot}${d === 20 ? " (nat 20)" : d === 1 ? " (nat 1)" : ""}${strip(extra)}`);
+    return { d, tot };
+  }
+  // roll-under d20 <= threshold
+  function under(name, thr, extra = "") {
+    const d = die(20);
+    last = { kind: "under", name, mod: thr, d, extra };
+    renderUnder(name, thr, d, extra, "");
+  }
+  function renderUnder(name, thr, d, extra, pre) {
+    const ok = d <= thr, m = thr - d;
+    const v = ok ? `<span class="verdict-good">Success by ${m}</span>` : `<span class="verdict-bad">Fail by ${-m}</span>`;
+    show(ok ? "✓" + m : "✗", name, `${pre}d20 <b class="num">${d}</b> vs ≤ <b class="num">${thr}</b> · ${v}${extra}`,
+      `${name}: d20 ${d} vs ≤${thr} → ${ok ? "success by " + m : "fail by " + -m}${strip(extra)}`);
+  }
+  const strip = (h) => h.replace(/<[^>]+>/g, "");
+
+  // ---------- attacks ----------
+  // Full-Attack schedule: list of passes, each with its number of strikes.
+  // Jujutsu = one paired pass; Basic Ki adds a second paired pass; War + Dance (+1 Attack Speed,
+  // from the round after both are active) adds one unpaired pass. Full Attack limit: 5 strikes unless Hasted (DM ruling).
+  const asReady = () => S.warAS && S.song === "War" && S.dance;
+  function schedule(withKi) {
+    const p = [2];
+    if (withKi) p.push(2);
+    if (asReady()) p.push(1);
+    if (S.haste) p.push(1);            // Haste: one extra single attack
+    const cap = S.haste ? Infinity : 5; // DM ruling: cap 5 unless Haste
+    let total = 0;
+    return p.map((n) => { const k = Math.max(0, Math.min(n, cap - total)); total += k; return k; }).filter((n) => n > 0);
+  }
+  const fmtSched = (p) => `${p.reduce((a, b) => a + b, 0)} strikes (${p.join(" / ")})`;
+
+  function strikes(passes, label, costs, nonlethal = false) {
+    const tdef = parseInt(document.getElementById("tdef")?.value, 10);
+    const hasDef = Number.isFinite(tdef);
+    const dr = Math.max(0, parseInt(document.getElementById("tdr")?.value, 10) || 0);
+    const paid = pay(costs);
+    const mod = D().atk - (nonlethal ? 4 : 0);   // after paying: spending the last Ki switches Tekken off
+    const n = passes.reduce((a, b) => a + b, 0);
+    const passOf = [];
+    passes.forEach((k, pi) => { for (let j = 0; j < k; j++) passOf.push(pi); });
+    const parts = [], txt = [];
+    let totalDmg = 0, hits = 0;
+    for (let i = 0; i < n; i++) {
+      if (passes.length > 1 && (i === 0 || passOf[i] !== passOf[i - 1])) {
+        const pi = passOf[i];
+        parts.push(`<b>Pass ${pi + 1}</b> <span class="note">${pi === 0 ? "· your initiative" : "· next sweep, top of initiative"}${passes[pi] === 2 ? " · paired (one per hand)" : " · single"}</span>`);
+      }
+      const d = die(20), at = d + mod;
+      const crit = d === 20;
+      const dice = roll(crit ? 2 : 1, 6);
+      let dmg = sum(dice) + 3, note = "";
+      let hit = true, margin = 0;
+      if (hasDef) { hit = at >= tdef; margin = at - tdef; }
+      if (hit && hasDef) dmg += margin;
+      if (hit && S.advNext) { dmg += 20; S.advNext = false; S.advUsed = true; note = " +20 Adventurer"; save(); renderAll(); }
+      if (hit && dr > 0) {
+        if (crit) note += " · crit ignores DR";
+        else { const before = dmg; dmg = Math.max(0, dmg - dr); note += ` −${before - dmg} DR`; }
+      }
+      if (hit) { totalDmg += dmg; hits++; }
+      const hitTxt = hasDef ? (hit ? `<span class="verdict-good">hit</span>` : `<span class="verdict-bad">miss</span>`) : "";
+      parts.push(`${i + 1}. d20 <b class="num">${d}</b>${sgn(mod)} = <b class="num">${at}</b> ${hitTxt}${crit ? ` <span class="crit">crit ×2</span>` : ""}`
+        + (hit ? ` → dmg <b class="num">${dmg}</b> (${dice.join("+")}+3${hasDef ? (margin ? sgn(margin) + " margin" : "") : " + margin"}${note})` : ""));
+      txt.push(`${at}${hasDef ? (hit ? " hit" : " miss") : ""}${hit ? " dmg " + dmg : ""}${crit ? " crit" : ""}`);
+    }
+    last = null;
+    const head = (hasDef ? `${hits}/${n} hit · ${totalDmg} damage` : `${n} strike${n > 1 ? "s" : ""}`) + (passes.length > 1 ? ` · passes ${passes.join(" / ")}` : "");
+    show(hasDef ? totalDmg : txt.length === 1 ? parseInt(txt[0], 10) : "×" + n,
+      `${label} · ${head}`,
+      parts.join("<br>") + `<br><span class="note">Pen ${D().pen}. ${hasDef ? "Damage includes Margin." : "Enter the target's defense to get hit/miss and Margin."}${nonlethal ? " Nonlethal." : ""}${paid}</span>`,
+      `${label}: ${txt.join(" | ")}${hasDef ? ` vs ${tdef} → ${totalDmg} dmg` : ""}`);
+  }
+  function directNote(name, pe, area) {
+    const x = D(); const paid = pay({ pe });
+    const dice = roll(4, 6); let dmg = sum(dice) + x.notes, adv = "";
+    if (S.advNext) { dmg += 20; S.advNext = false; S.advUsed = true; adv = " +20 Adventurer"; save(); renderAll(); }
+    last = null;
+    show(dmg, name, `4d6 (${dice.join("+")}) +${x.notes}${adv} = <b class="num">${dmg}</b> sonic · Fort <b class="num">${x.dc}</b> halves · ${area}<br><span class="note">No Attack roll, no Margin, no crit. Magic Protection and worn armor's flat DR reduce it.${paid}</span>`,
+      `${name}: ${dmg} sonic (4d6 ${dice.join("+")} +${x.notes}${adv}), Fort ${x.dc} halves`);
+  }
+
+  // ---------- defenses ----------
+  function defend(kind, label, val) {
+    const used = S.used[kind], free = D().free[kind];
+    const extra = used - free;
+    if (extra >= 3) return show("–", label, `<span class="warn">No ${label} left this round (free uses and −4/−8/−12 spent).</span>`, `${label}: none left this round`);
+    const pen = extra >= 0 ? -4 * (extra + 1) : 0;
+    S.used[kind]++; save(); renderAll();
+    const ig = ignorePenalty([pen, S.wound, D().EX]);
+    const useNote = ` <span class="note">· use ${used + 1}${pen ? ` (${pen})` : " (free)"}${ig.note}</span>`;
+    const r = high(label, val + pen + ig.bonus, useNote);
+    resolveIncoming(label, r.tot, useNote, r.d);
+  }
+  // Compare a defense total with the enemy's attack; on a hit, put the damage into "Damage after DR"
+  function resolveIncoming(label, defTot, extraHTML, d) {
+    const eatk = parseInt(document.getElementById("eatk")?.value, 10);
+    if (!Number.isFinite(eatk)) return;
+    const edmg = parseInt(document.getElementById("edmg")?.value, 10);
+    const dieTxt = d ? `d20 <b class="num">${d}</b> → ` : "";
+    if (defTot > eatk) {
+      S.dmgin = null; save(); renderAll();
+      elHow.innerHTML = `${dieTxt}${label} <b class="num">${defTot}</b> vs attack <b class="num">${eatk}</b> · <span class="verdict-good">Avoided by ${defTot - eatk}</span>${extraHTML}`;
+      elWhat.textContent = `${label}: avoided`;
+      logItems[0].text += ` vs attack ${eatk} → avoided`; renderLog();
+      return;
+    }
+    const margin = eatk - defTot;
+    const dmg = Number.isFinite(edmg) ? edmg + margin : null;
+    S.dmgin = dmg; save(); renderAll();
+    elHow.innerHTML = `${dieTxt}${label} <b class="num">${defTot}</b> vs attack <b class="num">${eatk}</b> · <span class="verdict-bad">Hit, Margin ${margin}</span>`
+      + (dmg !== null ? ` · damage ${edmg} + ${margin} = <b class="num">${dmg}</b>` : " · add the Margin to the enemy's damage")
+      + `${extraHTML}<br><span class="note">Subtract any DR you have, then use the PE options or "Take the damage" below.</span>`;
+    elWhat.textContent = `${label}: hit${dmg !== null ? `, ${dmg} damage` : ""}`;
+    logItems[0].text += ` vs attack ${eatk} → hit, margin ${margin}${dmg !== null ? `, ${dmg} dmg` : ""}`; renderLog();
+  }
+  // 1 PE: ignore one negative modifier on a Dodge, Parry, Block, Fortitude or Reflex roll
+  function ignorePenalty(list) {
+    if (!S.ignoreNext) return { bonus: 0, note: "" };
+    const neg = list.filter((v) => v < 0);
+    S.ignoreNext = false;
+    if (!neg.length) { save(); renderAll(); return { bonus: 0, note: " · no penalty to ignore, PE kept" }; }
+    const worst = Math.min(...neg);
+    const paid = pay({ pe: 1 });
+    return { bonus: -worst, note: ` · ignored ${worst} for 1 PE${paid.includes("not enough") ? " (not enough PE!)" : ""}` };
+  }
+
+  // ---------- panels ----------
+  const TABS = [
+    ["attack", "Attack"], ["defense", "Defense"], ["saves", "Saves"], ["skills", "Skills"], ["songs", "Songs"], ["more", "Iaijutsu & more"],
+  ];
+  const btn = (id, name, val, desc, cls = "", dis = false) =>
+    `<button type="button" class="roll ${cls}" data-act="${id}" ${dis ? "disabled" : ""}><span class="n">${name}</span><span class="v">${val}</span><span class="d">${desc}</span></button>`;
+
+  function kiGroup(where) {
+    const x = D(), u = S.kiUsed;
+    const status = u ? `used this round: ${KI_NAMES[u]}` : "not used this round";
+    const tek = x.tek ? `Tekken on: +2 Attack, +2 Pen, +2 bare-hand Parry/Block, WIS +${x.wisMod} to Dodge and Parry` : "Tekken off: needs at least 1 Ki";
+    const opts = where === "attack"
+      ? btn("full4", "Paired pass", "1 Ki", `Full Attack + Ki: ${fmtSched(schedule(true))} · also 1 PE`, u === "pass" ? "primary" : "", !!(u && u !== "pass"))
+        + btn("kispeed", "Ki speed", "1 Ki", "Free Action at turn start: +20 ft (50 ft)", u === "speed" ? "primary" : "", !!u)
+        + btn("kidef", "Ki defense", "1 Ki", "+4 Dodge this round", u === "def" ? "primary" : "", !!u)
+      : btn("kidef", "Ki defense", "1 Ki", S.dance ? "+4 Dodge · no gain while Dancing" : "+4 Dodge until your next round", u === "def" ? "primary" : "", !!u)
+        + btn("kispeed", "Ki speed", "1 Ki", "+20 ft this round, to get away or Tumble further", u === "speed" ? "primary" : "", !!u);
+    return `
+      <div class="group">
+        <h2>Ki · ${S.res.ki}/${x.kiMax} · ${status}</h2>
+        <p>One Basic Ki option per round: paired pass, defense or speed. ${tek}. Keep 1 Ki or Tekken switches off.</p>
+        <div class="grid">${opts}${btn("insight2", "Activate Insight", "2 Ki", S.insight ? "already on today" : "start of day: INT/WIS +2 for 24 h", "", S.insight)}</div>
+      </div>`;
+  }
+
+  function panelHTML(tab) {
+    const x = D();
+    if (tab === "attack") return `
+      <div class="group">
+        <h2>Jujutsu</h2>
+        <div class="field"><label for="tdef">Enemy's defense roll</label><input id="tdef" inputmode="numeric" placeholder="e.g. 24" value="${S.tdef ?? ""}"><label for="tdr">Enemy DR</label><input id="tdr" inputmode="numeric" placeholder="0" value="${S.tdr ?? ""}"></div>
+        <p>Type the enemy's Dodge, Parry or Block total: each strike shows hit or miss and adds the Margin. Enemy DR is taken off every hit after the Pen check (a critical hit ignores it). A tie hits for +0 Margin.</p>
+        ${!x.tek && S.tekken ? `<p class="warn">Tekken is off: no Ki left.</p>` : ""}
+        <div class="grid">
+          ${btn("strike", "Single strike", sgn(x.atk), "Main Action · 1d6+3 + Margin", "primary")}
+          ${btn("full2", "Full Attack", sgn(x.atk), fmtSched(schedule(false)) + " · 1 PE")}
+          ${btn("full4", "Full Attack + Ki pass", sgn(x.atk), fmtSched(schedule(true)) + " · 1 PE + 1 Ki", "primary")}
+        </div>
+        <p>Passes: pass 1 on your initiative, each later pass at the top of the next sweep. Jujutsu is one paired pass (one strike per hand); Basic Ki adds a second paired pass; Songs of War with Dance adds one single pass from the round after both are running${S.song === "War" && S.dance ? (asReady() ? " (active now)" : " (starts next round)") : ""}. A Full Attack holds at most 5 strikes, unless Aslan is Hasted (DM ruling): Haste adds one single attack and lifts the cap.</p>
+        <div class="grid">
+          ${btn("nonlethal", "Nonlethal strike", sgn(x.atk - 4), "Tekken −4 · same damage")}
+        </div>
+      </div>
+      <div class="group">
+        <h2>Direct notes</h2>
+        <div class="grid">
+          ${btn("cmajor", "C Major", (S.harp ? "4d6+18" : "4d6+12"), `Main · 2 PE · 60 ft · Fort ${x.dc} half`)}
+          ${btn("baug", "B Aug. Sixth", (S.harp ? "4d6+18" : "4d6+12"), `Main · 4 PE · 120 ft radius · hits allies`)}
+        </div>
+      </div>
+      <div class="group">
+        <h2>Other</h2>
+        <div class="grid">
+          ${btn("init", "Initiative", "+6", "d20 + 6")}
+          ${btn("bow", "Bow shot", sgn(x.bow), "Weapon profile + Margin · Skirmish +1d6 after 10 ft")}
+          ${btn("disarm", "Disarm", "22", "1 PE · replaces one attack · roll under DEX", "under")}
+          ${btn("disarm2", "Disarm vs Disarm user", "32", "1 PE · opposed DEX + BAB", "under")}
+        </div>
+        <p>Adventurer +20: once per battle from Round 1, added to one damage roll. Arm it with the switch at the top before the roll you want.</p>
+      </div>
+      ${kiGroup("attack")}
+      <div class="group">
+        <h2>PE costs on your turn · PE ${S.res.pe}</h2>
+        <div class="tbl"><table class="songs">
+          <tr><th>Action</th><th>PE</th><th>Note</th></tr>
+          <tr><td>Full Attack (any number of strikes)</td><td class="num">1</td><td>+1 Ki for the extra paired pass</td></tr>
+          <tr><td>Disarm</td><td class="num">1</td><td>replaces one attack, once per round</td></tr>
+          <tr><td>C Major / B Aug. Sixth</td><td class="num">2 / 4</td><td>Main Action</td></tr>
+          <tr><td>Dance (start or renew)</td><td class="num">2</td><td>Movement</td></tr>
+          <tr><td>Persuade</td><td class="num">2</td><td>+2 ME</td></tr>
+          <tr><td>Run beyond ${19} rounds in a row</td><td class="num">1</td><td>per extra round (CON 19 rounds free)</td></tr>
+          <tr><td>Single attack, Charge</td><td class="num">0</td><td>Charge: 10 ft to double Speed, then one melee attack</td></tr>
+        </table></div>
+        <div class="grid">${btn("runx", "Extra Run round", "1 PE", "after 19 rounds of running")}</div>
+        <p>At 0 PE you are Exhausted: −6 to attacks, defenses, saves and checks, no Full Attack, half Movement or one Main Action.</p>
+      </div>`;
+    if (tab === "defense") {
+      const u = (k) => { const f = x.free[k], n = S.used[k]; return n < f ? `${f - n} free left` : n - f < 3 ? `next at −${4 * (n - f + 1)}` : "none left"; };
+      return `
+      <div class="group">
+        <h2>Active defenses · round ${S.round}</h2>
+        <div class="field"><label for="eatk">Enemy's attack roll</label><input id="eatk" inputmode="numeric" placeholder="e.g. 26" value="${S.eatk ?? ""}"><label for="edmg">Enemy's damage</label><input id="edmg" inputmode="numeric" placeholder="before Margin" value="${S.edmg ?? ""}"></div>
+        <p>Type the enemy's attack total (and its damage roll without Margin). Your defense must beat it; a tie is a hit. On a hit the damage plus Margin goes into "Damage after DR" below. Free uses: Dodge 4, Parry 2, Block 1, then −4 / −8 / −12. "Next round" resets them.</p>
+        <div class="grid">
+          ${btn("dodge", "Dodge", sgn(x.dodge), u("dodge"), "primary")}
+          ${btn("parry", "Parry", sgn(x.parry), u("parry"))}
+          ${btn("block", "Block", sgn(x.block), u("block"))}
+          ${btn("passive", "Passive Defense", "20", "no roll, uses no defense")}
+        </div>
+        <p>Passive Defense 20 uses no defense. Dance and Ki defense (+4 Dodge) do not stack. Songs of War adds +4 to all of them only while Dancing.</p>
+      </div>
+      ${kiGroup("defense")}
+      <div class="group">
+        <h2>Spend PE when hit · PE ${S.res.pe}</h2>
+        <p>Use after DR, before damage reaches HP or LP. Halving and the d6 option cannot be combined on the same hit.</p>
+        <div class="field"><label for="dmgin">Damage after DR</label><input id="dmgin" inputmode="numeric" placeholder="e.g. 14" value="${S.dmgin ?? ""}"></div>
+        <div class="grid">
+          ${btn("half", "Halve the damage", "4 PE", S.halfUsed ? "already used this fight" : "once per fight · round down", "primary", !!S.halfUsed)}
+          ${btn("sub1", "Reduce by 1d6", "3 PE", "cannot go below 1")}
+          ${btn("sub2", "Reduce by 2d6", "6 PE", "cannot go below 1")}
+          ${btn("sub3", "Reduce by 3d6", "9 PE", "maximum, cannot go below 1")}
+          ${btn("applydmg", "Take the damage", (S.dmgin ?? "–"), "HP first, then LP")}
+          ${btn("mortal", "Prevent a Mortal Wound", "5 PE", "when one would land")}
+          ${btn("ignore", S.ignoreNext ? "Ignore a penalty · armed" : "Ignore one penalty", "1 PE", "next Dodge, Parry, Block, Fort or Reflex · not Will", S.ignoreNext ? "primary" : "")}
+          ${btn("intercept", "Tumble behind an ally", "1 PE", "swap places; the ally takes the attack; lose next Movement")}
+        </div>
+      </div>`;
+    }
+    if (tab === "saves") return `
+      <div class="group">
+        <h2>Saving throws</h2>
+        <div class="grid">
+          ${btn("fort", "Fortitude", sgn(x.fort), "CON · wound penalty does not apply")}
+          ${btn("ref", "Reflex", sgn(x.ref), "DEX")}
+          ${btn("will", "Will", sgn(x.will), S.insight ? "WIS · Insight on (+12 without)" : "WIS · Insight off", "primary")}
+        </div>
+        <p>Racial +3 Enchantment is included. Insight broken by passion or despair: −3 Will until meditation. Against the Stone, keep a Luck reroll.</p>
+      </div>
+      <div class="group">
+        <h2>Sanity · ${S.res.san}/${MAX.san}${S.res.san <= -MAX.san ? " · Unhinged" : S.res.san <= 0 ? " · Shocked" : ""}</h2>
+        <p>The DM calls a check only when an event is beyond what Aslan has normalized. Roll at or under the Sanity Score (16) to be unaffected (table ruling). Shocked at 0, Unhinged at −16. Calm, pleasant experiences bring it back; one night's sleep does not.</p>
+        <div class="grid">
+          ${btn("sancheck", "Sanity check", "16", "d20 at or under the Sanity Score", "primary under")}
+          ${btn("san6", "Mild shock", "1d6", "apply Sanity damage")}
+          ${btn("san10", "Moderate shock", "1d10", "apply Sanity damage")}
+          ${btn("shock", "Sanity Shocked roll", "8", "at 0: d20 ≤ half the score → Resolute", "under")}
+        </div>
+      </div>`;
+    if (tab === "skills") {
+      const W = x.W, I = x.int, Wi = x.wis;
+      const sk = [
+        ["Acrobatics", 22], ["Stealth", 22], ["Perception", Wi], ["Sense Motive", Wi], ["Survival / Tracking", Wi],
+        ["Bluff", 22 + (S.dance ? 4 : 0)], ["Diplomacy", 22], ["Etiquette", 22], ["Perf. (Harp)", 22], ["Perf. (Dance)", 22], ["Perf. (Ventriloquism)", 22],
+        ["Forgery", 22], ["Locks and Traps", 22], ["Ride", 22], ["Seamanship", 22],
+        ["Investigation", I], ["Navigation", I], ["Linguistics", I], ["Cryptography", I], ["Bardic Lore", I],
+      ];
+      const kn = ["Arts", "Local Zhenshi", "Taslamar", "Forensics", "Theology", "Nobility", "Scouts", "History", "Astronomy", "Arcana / Magic"];
+      return `
+      <div class="group">
+        <h2>Skills · roll d20 at or under</h2>
+        <p>Thresholds already include Insight${S.dance ? " and Dance (Bluff +4)" : ""}${W ? ` and the wound penalty (${W})` : ""}. Difficulty from the DM changes the threshold.</p>
+        <div class="grid">${sk.map(([n, t], i) => btn("sk" + i, n, t + W, "skill check", "under")).join("")}</div>
+      </div>
+      <div class="group">
+        <h2>Knowledge</h2>
+        <div class="grid">${kn.map((n, i) => btn("kn" + i, "K. " + n, I + W, "INT", "under")).join("")}</div>
+      </div>
+      <div class="group">
+        <h2>Bard extras</h2>
+        <div class="grid">
+          ${btn("lore", "Lore (touch, 1 minute)", I + 10 + W, "INT + 10 from Bard level · the DM may roll it", "under")}
+          ${btn("trav", "Travelling Repertoire", I + 2 + W, "INT + 2 · songs, customs, traditions", "under")}
+          ${btn("perfw", "Performer's Welcome", 22 + 4 + W, "CHA + 4 · performers, patrons, inns", "under")}
+        </div>
+      </div>`;
+    }
+    if (tab === "songs") {
+      const rows = [
+        ["War", "2 ME / 1 per min", "Aslan + allies +4 Attack (harp +5); with Dance also +4 all Defense and +1 Attack Speed", { me: 2 }],
+        ["Protection", "2 ME / 1 per min", "Allies + worn-armor DR up to +10 (harp +13); with Dance Magic Protection 7 (8)", { me: 2 }],
+        ["Healing", "2 ME / 1 per round", "2 HP to every living hearer per pulse, Aslan included (enemies too); with Dance also +1 PE. Pulses on Start and on each Next round", { me: 2 }],
+        ["Antimagic", "3 ME / 1 per min", `Caster levels −10; with Dance spell DC −10 and Will ${x.dc} before each cast`, { me: 3 }],
+        ["Dancing", "4 ME / 1 per round", `Needs Dance. Every other hearer: Will ${x.dc} or loses Movement`, { me: 4 }],
+        ["Sleep", "4 ME / 1 per round", `Enemies only. Will ${x.dc} or −1 attack and +1 PE per action; with Dance a second failure = asleep`, { me: 4 }],
+        ["Countersong", "2 ME / 1 per min", `Opposed d20 + ${x.counter} to suppress a hostile song`, { me: 2 }],
+      ];
+      return `
+      <div class="group">
+        <h2>Performance DC <span class="dc">${x.dc}</span>${S.harp ? " · harp" : ""}</h2>
+        <p>Start: Main Action and start cost. Maintain: Free Action every round. One Song at a time; Dance can run beside it.${S.harp ? " Harp: hands stay free for Jujutsu and speech is possible (table ruling). Each use costs corruption." : " Voice: hands free for Jujutsu, no speech."}</p>
+        <div class="grid">
+          ${btn("dance", "Dance", "2 PE", "Movement · 5 rounds · +4 Dodge, +4 Bluff", "primary")}
+          ${btn("counter", "Countersong roll", sgn(x.counter), "opposed vs the other performer")}
+          ${btn("mitig", "Countersong mitigation", x.mitig + "d6", "subtract from a sonic hit in the area")}
+          ${btn("persuade", "Persuade", "Will " + x.dc, "Main · 2 PE + 2 ME · one reasonable request")}
+          ${btn("truesong", "True song round", "20 ME", "1 Power Point per round")}
+        </div>
+      </div>
+      <div class="group">
+        <h2>Songs · start</h2>
+        <div class="tbl"><table class="songs">
+          <tr><th>Song</th><th>Cost</th><th>Effect</th><th></th></tr>
+          ${rows.map(([n, c, e], i) => S.song === n
+            ? `<tr><td><b>${n}</b><br><span class="verdict-good">Active</span></td><td class="num">${c}</td><td>${e}</td><td><button class="mini" type="button" data-act="stopsong">Stop</button></td></tr>`
+            : `<tr><td><b>${n}</b></td><td class="num">${c}</td><td>${e}</td><td><button class="mini" type="button" data-act="song${i}">Start</button></td></tr>`).join("")}
+        </table></div>
+      </div>`;
+    }
+    if (tab === "more") return `
+      <div class="group">
+        <h2>Iaijutsu focus · roll d20 at or under</h2>
+        <p>Center Stance: 1d10 + current Void (${S.res.void}) is subtracted from the die. Spend 1 Void (max 1 per round) to reroll or subtract 1d10. Luck cannot be used on Iaijutsu.</p>
+        <div class="field"><input type="checkbox" id="stance" ${S.stance ? "checked" : ""}><label for="stance">Center Stance this round</label></div>
+        <div class="grid">
+          ${btn("iai-wis", "Study Opponent / No Mind", x.wis, "Iaijutsu · WIS", "under")}
+          ${btn("iai-int", "Analyze", x.int, "Iaijutsu · INT", "under")}
+          ${btn("iai-cha", "Obfuscate", 22, "Iaijutsu · CHA", "under")}
+          ${btn("iai-dex", "Iaijutsu · DEX", 22, "Iaijutsu · DEX", "under")}
+        </div>
+      </div>
+      <div class="group">
+        <h2>Tumbling through threatened space</h2>
+        <div class="field"><label for="ebab">Highest enemy BAB</label><input id="ebab" inputmode="numeric" value="${S.ebab ?? 8}"><label for="eext">Extra enemies</label><input id="eext" inputmode="numeric" value="${S.eext ?? 0}"></div>
+        <div class="grid">${btn("tumble", "Tumble the route", 22 + 10 - (S.ebab ?? 8) - 2 * (S.eext ?? 0) + x.W, "Acrobatics 22 + BAB 10 − enemy BAB − 2 each extra", "under")}</div>
+      </div>
+      <div class="group">
+        <h2>Free dice</h2>
+        <div class="grid">
+          ${["d4", "d6", "d8", "d10", "d12", "d20", "d100"].map((d) => btn("free-" + d, d, "", "plain roll")).join("")}
+        </div>
+      </div>`;
+    return "";
+  }
+
+  // ---------- render ----------
+  function renderToggles() {
+    const x = D();
+    const t = (k, label, cls = "") => `<button type="button" class="chip ${cls}" data-tog="${k}" aria-pressed="${!!S[k]}">${label}</button>`;
+    document.getElementById("toggles").innerHTML =
+      t("insight", "Insight") + t("tekken", "Tekken") +
+      t("dance", S.dance ? `Dance · ${S.danceLeft} rd` : "Dance") +
+      (S.song ? `<button type="button" class="chip" id="stopsong" aria-pressed="true" title="Stop singing">♪ ${S.song} · Stop</button>`
+              : `<span class="chip" aria-disabled="true">No song</span>`) +
+      (S.kiDef ? `<span class="chip" aria-pressed="true" style="background:var(--on);color:var(--on-ink)">Ki defense +4</span>` : "") +
+      t("harp", "Harp", "harp") + t("haste", "Haste") + t("advNext", S.advUsed && !S.advNext ? "Adv. +20 used" : "Adv. +20 next") + t("autoPay", "Pay costs") +
+      `<span class="seg" role="group" aria-label="Military Training"><span>Military</span>${[[0, "off"], [1, "+1 ally"], [2, "+2 line"]].map(([v, l]) => `<button type="button" data-mil="${v}" aria-pressed="${(S.mil || 0) === v}">${l}</button>`).join("")}</span>` +
+      (x.EX ? `<span class="chip" style="border-color:var(--bad);color:var(--bad)">Exhausted −6</span>` : "") +
+      `<span class="seg" role="group" aria-label="Wound penalty"><span>Wounds</span>${[0, -2, -4].map((w) => `<button type="button" data-wound="${w}" aria-pressed="${S.wound === w}">${w || "0"}</button>`).join("")}</span>` +
+      `<span class="round"><span>Round <b class="num">${S.round}</b></span><button type="button" id="next">Next round</button><button type="button" class="mini" id="newfight">New fight</button></span>`;
+  }
+  function renderRes() {
+    const x = D();
+    const box = (k, label, max) => {
+      const v = S.res[k];
+      const low = max && v <= Math.ceil(max / 4);
+      return `<div class="rbox ${low ? "low" : ""}"><span class="lbl">${label}</span><span class="val">${v}${max ? `<small>/${max}</small>` : ""}</span><span class="pm"><button type="button" data-res="${k}" data-d="-1" aria-label="${label} minus 1">−</button><button type="button" data-res="${k}" data-d="1" aria-label="${label} plus 1">+</button></span></div>`;
+    };
+    document.getElementById("res").innerHTML =
+      box("hp", "HP", MAX.hp) + box("lp", "LP", MAX.lp) + box("pe", "PE", MAX.pe) + box("me", "ME", MAX.me) +
+      box("ki", "Ki", x.kiMax) + box("void", "Void", MAX.void) + box("luck", "Luck", MAX.luck) + box("san", "Sanity", MAX.san) + box("corr", "Corruption", 0);
+  }
+  function renderTabs() {
+    document.getElementById("tabs").innerHTML = TABS.map(([k, n]) =>
+      `<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join("");
+    const keep = { tdef: document.getElementById("tdef")?.value };
+    document.getElementById("panels").innerHTML = `<div class="panel" role="tabpanel">${panelHTML(S.tab)}</div>`;
+    if (keep.tdef && document.getElementById("tdef")) document.getElementById("tdef").value = keep.tdef;
+  }
+  function renderAll() { renderToggles(); renderTabs(); }
+
+  // ---------- actions ----------
+  const SK_NAMES = () => {
+    const x = D(), I = x.int, Wi = x.wis;
+    return [
+      ["Acrobatics", 22], ["Stealth", 22], ["Perception", Wi], ["Sense Motive", Wi], ["Survival / Tracking", Wi],
+      ["Bluff", 22 + (S.dance ? 4 : 0)], ["Diplomacy", 22], ["Etiquette", 22], ["Perf. (Harp)", 22], ["Perf. (Dance)", 22], ["Perf. (Ventriloquism)", 22],
+      ["Forgery", 22], ["Locks and Traps", 22], ["Ride", 22], ["Seamanship", 22],
+      ["Investigation", I], ["Navigation", I], ["Linguistics", I], ["Cryptography", I], ["Bardic Lore", I],
+    ];
+  };
+  const KN = ["Arts", "Local Zhenshi", "Taslamar", "Forensics", "Theology", "Nobility", "Scouts", "History", "Astronomy", "Arcana / Magic"];
+  const SONGS = [["War", 2], ["Protection", 2], ["Healing", 2], ["Antimagic", 3], ["Dancing", 4], ["Sleep", 4], ["Countersong", 2]];
+
+  const COST = {
+    full2: { pe: 1 }, full4: { pe: 1, ki: 1 }, cmajor: { pe: 2 }, baug: { pe: 4 }, disarm: { pe: 1 }, disarm2: { pe: 1 },
+    dance: { pe: 2 }, persuade: { pe: 2, me: 2 }, truesong: { me: 20 }, half: { pe: 4 }, sub1: { pe: 3 }, sub2: { pe: 6 },
+    sub3: { pe: 9 }, mortal: { pe: 5 }, intercept: { pe: 1 }, runx: { pe: 1 },
+    kidef: { ki: 1 }, kispeed: { ki: 1 }, insight2: { ki: 2 },
+  };
+  const KI_NAMES = { pass: "paired pass", def: "Ki defense", speed: "Ki speed" };
+  function kiBlocked(which) {
+    if (!S.kiUsed) return null;
+    last = null;
+    return show("–", "Basic Ki already used", `<span class="warn">This round you already used ${KI_NAMES[S.kiUsed]}. Only one Basic Ki option per round: attack, defense or speed.</span>`, `Ki: ${KI_NAMES[which]} refused (already used ${KI_NAMES[S.kiUsed]})`);
+  }
+  const canPay = (c) => Object.entries(c).every(([k, v]) => S.res[k] >= v);
+  const dmgIn = () => { const v = parseInt(document.getElementById("dmgin")?.value, 10); return Number.isFinite(v) ? v : null; };
+
+  function act(a) {
+    const x = D();
+    const cost = COST[a] || (a.startsWith("song") ? { me: SONGS[+a.slice(4)][1] } : null);
+    if (S.autoPay && cost && !canPay(cost)) {
+      const need = Object.entries(cost).map(([k, v]) => `${v} ${k.toUpperCase()} (you have ${S.res[k]})`).join(", ");
+      last = null;
+      return show("–", "Not enough", `<span class="warn">Needs ${need}.</span>${a === "full2" || a === "full4" ? " A single strike still works without PE." : ""}`, "Not enough: " + need);
+    }
+    if (["half", "sub1", "sub2", "sub3"].includes(a)) {
+      const d = dmgIn(); last = null;
+      if (d === null) return show("–", "Enter the damage", `<span class="warn">Type the damage after DR first.</span>`, "No damage entered");
+      if (a === "half") {
+        if (S.halfUsed) return show("–", "Halve the damage", `<span class="warn">Already used this fight.</span>`, "Halve: already used");
+        const paid = pay({ pe: 4 }); S.halfUsed = true; const out = Math.floor(d / 2);
+        S.dmgin = out; save(); renderAll();
+        return show(out, "Halved", `${d} → <b class="num">${out}</b>. Tap "Take the damage" to apply it.${paid}`, `Halved ${d} → ${out}${paid}`);
+      }
+      const n = +a.slice(3); const r = roll(n, 6); const paid = pay({ pe: 3 * n }); const out = Math.max(1, d - sum(r));
+      S.dmgin = out; save(); renderAll();
+      return show(out, `Reduced by ${n}d6`, `${d} − ${n}d6 (${r.join("+")}) = <b class="num">${out}</b> (min 1). Tap "Take the damage" to apply it.${paid}`, `Reduced ${d} by ${n}d6 (${sum(r)}) → ${out}${paid}`);
+    }
+    if (a === "applydmg") {
+      const d = dmgIn(); last = null;
+      if (d === null) return show("–", "Enter the damage", `<span class="warn">Type the damage after DR first.</span>`, "No damage entered");
+      const toHP = Math.min(S.res.hp, d), toLP = d - toHP;
+      S.res.hp -= toHP; S.res.lp -= toLP; S.dmgin = null; save(); renderRes(); renderAll();
+      const ko = S.res.lp <= 0 ? (S.res.lp < -9 ? " Dead (below −9 LP)." : " Unconscious (0 LP or below).") : "";
+      const mw = toLP > Math.floor(MAX.lp / 2) ? " More than half your LP in one hit: a Mortal Wound may land (5 PE to prevent)." : "";
+      return show("−" + d, "Damage taken", `−${toHP} HP${toLP ? `, −${toLP} LP` : ""}. Now HP ${S.res.hp}, LP ${S.res.lp}.${ko}${mw}`, `Took ${d}: HP ${S.res.hp}, LP ${S.res.lp}`);
+    }
+    if (a === "mortal") { const paid = pay({ pe: 5 }); last = null; return show("5", "Mortal Wound prevented", `The wound does not land. The LP damage itself still stands.${paid}`, "Prevented a Mortal Wound" + paid); }
+    if (a === "ignore") { S.ignoreNext = !S.ignoreNext; save(); renderAll(); last = null;
+      return show("1", S.ignoreNext ? "Penalty ignore armed" : "Penalty ignore cancelled", S.ignoreNext ? "The next Dodge, Parry, Block, Fortitude or Reflex roll drops its worst penalty and costs 1 PE." : "No PE spent.", S.ignoreNext ? "Armed: ignore one penalty (1 PE)" : "Ignore cancelled"); }
+    if (a === "intercept") { const paid = pay({ pe: 1 }); last = null; return show("↔", "Tumbled behind an ally", `Swap places with a willing adjacent ally; the attack targets them. You lose your next Movement. Once per round, not against area effects.${paid}`, "Tumble intercept" + paid); }
+    if (a === "runx") { const paid = pay({ pe: 1 }); last = null; return show("1", "Extra Run round", `Up to 4× Speed (120 ft). No DEX to Defense until your next turn.${paid}`, "Extra Run round" + paid); }
+    if (a === "strike") return strikes([1], "Jujutsu strike", {});
+    if (a === "full2") return strikes(schedule(false), "Full Attack", { pe: 1 });
+    if (a === "full4") { if (S.kiUsed) return kiBlocked("pass"); S.kiUsed = "pass"; save(); return strikes(schedule(true), "Full Attack + Ki", { pe: 1, ki: 1 }); }
+    if (a === "kidef") {
+      if (S.kiUsed) return kiBlocked("def");
+      const paid = pay({ ki: 1 }); S.kiUsed = "def"; S.kiDef = true; save(); renderAll(); last = null;
+      return show("+4", "Ki defense", `+4 Dodge until your next round.${S.dance ? ` <span class="warn">Dance is active: the two +4 Dodge bonuses do not stack, so this adds nothing.</span>` : ""} Dodge now <b class="num">${sgn(D().dodge)}</b>.${paid}`, `Ki defense: Dodge ${sgn(D().dodge)}${paid}`);
+    }
+    if (a === "kispeed") {
+      if (S.kiUsed) return kiBlocked("speed");
+      const paid = pay({ ki: 1 }); S.kiUsed = "speed"; save(); renderAll(); last = null;
+      return show("50", "Ki speed", `Free Action at the start of your turn: +20 ft, Speed 50 ft this round. Tumbling still works over the whole move.${paid}`, `Ki speed: 50 ft${paid}`);
+    }
+    if (a === "insight2") {
+      const paid = pay({ ki: 2 }); S.insight = true; save(); renderAll(); renderRes(); last = null;
+      return show("+2", "Insight (Rokkan)", `INT 17, WIS 22 for 24 hours, until the next Ki meditation, or until you lose your composure (then −3 Will until you meditate). Reading you with Sense Motive takes −10.${paid}`, `Insight activated${paid}`);
+    }
+    if (a === "nonlethal") return strikes([1], "Nonlethal strike", {}, true);
+    if (a === "cmajor") return directNote("C Major", 2, "60 ft, one target");
+    if (a === "baug") return directNote("B Augmented Sixth", 4, "120 ft radius, every other creature");
+    if (a === "init") return high("Initiative", 6);
+    if (a === "bow") return high("Bow shot", x.bow, ` <span class="note">· damage = weapon profile + Margin</span>`);
+    if (a === "disarm") { pay({ pe: 1 }); return under("Disarm", 22 + x.W); }
+    if (a === "disarm2") { pay({ pe: 1 }); return under("Disarm vs Disarm user", 32 + x.W, ` <span class="note">· heavier weapon +2, two-handed +4, size +4</span>`); }
+    if (a === "dodge") return defend("dodge", "Dodge", x.dodge);
+    if (a === "parry") return defend("parry", "Parry", x.parry);
+    if (a === "block") return defend("block", "Block", x.block);
+    if (a === "passive") {
+      last = null;
+      show(20, "Passive Defense", "Static 20, no roll and no defense use.", "Passive Defense 20");
+      return resolveIncoming("Passive Defense", 20, "", 0);
+    }
+    if (a === "fort") { const ig = ignorePenalty([x.EX]); return high("Fortitude save", x.fort + ig.bonus, ig.note ? ` <span class="note">${ig.note}</span>` : ""); }
+    if (a === "ref") { const ig = ignorePenalty([S.wound, x.EX]); return high("Reflex save", x.ref + ig.bonus, ig.note ? ` <span class="note">${ig.note}</span>` : ""); }
+    if (a === "will") return high("Will save", x.will);
+    if (a === "sancheck") {
+      const d = die(20); last = null; const ok = d <= MAX.san;
+      return show(d, "Sanity check", `d20 <b class="num">${d}</b> vs ≤ ${MAX.san} · ${ok ? `<span class="verdict-good">Unaffected by ${MAX.san - d}</span>` : `<span class="verdict-bad">Shaken: the DM sets the Sanity damage</span>`}`, `Sanity check: ${d} vs ≤${MAX.san} → ${ok ? "unaffected" : "failed"}`);
+    }
+    if (a === "san6" || a === "san10") {
+      const n = a === "san6" ? 6 : 10, r = die(n), before = S.res.san;
+      S.res.san = Math.max(-MAX.san, S.res.san - r); save(); renderRes(); renderAll(); last = null;
+      let state = "";
+      if (S.res.san <= -MAX.san) state = ` <span class="verdict-bad">Unhinged: Aslan passes to the DM.</span>`;
+      else if (S.res.san <= 0 && before > 0) state = ` <span class="verdict-bad">Sanity Shocked: roll "Sanity Shocked" now.</span>`;
+      return show("−" + r, `Sanity damage 1d${n}`, `Sanity ${before} → <b class="num">${S.res.san}</b>.${state}`, `Sanity −${r} (1d${n}): ${S.res.san}`);
+    }
+    if (a === "shock") {
+      const d = die(20), thr = Math.floor(MAX.san / 2); last = null;
+      if (d <= thr) {
+        S.res.san = MAX.san; save(); renderRes(); renderAll();
+        return show("✓", "Resolute", `d20 <b class="num">${d}</b> ≤ ${thr}. Sanity back to ${MAX.san}, +4 to fitting actions for this encounter (about an hour), and acting inspirationally restores 1d10 Sanity to the team each turn.`, `Sanity Shocked: ${d} → Resolute`);
+      }
+      const reactions = ["Paranoid", "Fearful", "Selfish", "Hopeless", "Irrational", "Abusive"];
+      const pick = reactions[die(6) - 1];
+      return show("✗", "Shaken reaction", `d20 <b class="num">${d}</b> > ${thr}. Suggested reaction: <b>${pick}</b> (Paranoid, Fearful, Selfish, Hopeless, Irrational or Abusive; you or the DM choose). On each action the DM rolls d100: 1–49 normal, 50–100 altered or nothing useful.`, `Sanity Shocked: ${d} → failed (${pick})`);
+    }
+    if (a.startsWith("sk")) { const [n, t] = SK_NAMES()[+a.slice(2)]; return under(n, t + x.W); }
+    if (a.startsWith("kn")) return under("K. " + KN[+a.slice(2)], x.int + x.W);
+    if (a === "lore") return under("Lore", x.int + 10 + x.W, ` <span class="note">· obscurity may lower it</span>`);
+    if (a === "trav") return under("Travelling Repertoire", x.int + 2 + x.W);
+    if (a === "perfw") return under("Performer's Welcome", 26 + x.W);
+    if (a === "dance") {
+      const paid = pay({ pe: 2 }); S.dance = true; S.danceLeft = 5; save(); renderAll(); last = null;
+      return show("5", "Dance started", `+4 Dodge, +4 Bluff for 5 rounds. Renew with Movement + 2 PE before it ends.${paid}`, "Dance started (5 rounds)" + paid);
+    }
+    if (a === "counter") return high("Countersong", x.counter, ` <span class="note">· beat the performer's roll; a tie keeps theirs</span>`);
+    if (a === "mitig") { const r = roll(x.mitig, 6); last = null; return show(sum(r), "Countersong mitigation", `${x.mitig}d6 = <b class="num">${sum(r)}</b> subtracted from a sonic damage result (min 0)`, `Countersong mitigation: ${sum(r)}`); }
+    if (a === "persuade") { const paid = pay({ pe: 2, me: 2 }); last = null; return show(x.dc, "Persuade", `Target makes Will <b class="num">${x.dc}</b>. In combat or if hostile: only its next action. INT 16+ and aware of Persuade: INT check to resist.${paid}`, `Persuade: Will ${x.dc}${paid}`); }
+    if (a === "truesong") { const paid = pay({ me: 20 }); last = null; return show("20", "True song round", `1 Power Point = 20 ME this round.${paid}`, "True song: 20 ME" + paid); }
+    if (a === "stopsong") return stopSong("Stopped singing");
+    if (a.startsWith("song")) {
+      const [n, me] = SONGS[+a.slice(4)];
+      const prev = S.song && S.song !== n ? ` ${S.song} ends.` : "";
+      if (n === "Dancing" && !S.dance) return show("–", "Songs of Dancing", `<span class="warn">Dance must already be active. Start Dance first.</span>`, "Songs of Dancing: needs Dance");
+      const paid = pay({ me }); last = null;
+      S.song = n; S.songRounds = 0; save();
+      let pulse = "", pulseTxt = "";
+      if (n === "Healing") { const p = healPulse(); pulse = `<br>First pulse: ${p}`; pulseTxt = " · first pulse " + p; }
+      renderAll();
+      return show(x.dc, `Songs of ${n} · active`, `Main Action.${prev} Stays active until you stop or start another song. Save DC <b class="num">${x.dc}</b> where it applies. Maintain with a Free Action every round.${pulse}${paid}`, `Started ${n} (DC ${x.dc})${pulseTxt}${paid}`);
+    }
+    if (a.startsWith("iai-")) {
+      const attr = { "iai-wis": x.wis, "iai-int": x.int, "iai-cha": 22, "iai-dex": 22 }[a];
+      const name = { "iai-wis": "Iaijutsu · WIS", "iai-int": "Iaijutsu · INT", "iai-cha": "Iaijutsu · CHA", "iai-dex": "Iaijutsu · DEX" }[a];
+      let d = die(20), pre = "";
+      if (S.stance && d !== 1) { const b = die(10) + S.res.void; pre = `Center Stance −${b}: `; d = Math.max(1, d - b); }
+      last = null;
+      return renderUnder(name, attr + x.W, d, ` <span class="note">· each full 4 of margin = 1 Iaijutsu Point</span>`, pre);
+    }
+    if (a === "tumble") {
+      const b = parseInt(document.getElementById("ebab").value, 10) || 0, e = parseInt(document.getElementById("eext").value, 10) || 0;
+      S.ebab = b; S.eext = e; save();
+      return under("Tumbling", 22 + 10 - b - 2 * e + x.W, ` <span class="note">· success: no attacks of opportunity from this move</span>`);
+    }
+    if (a.startsWith("free-")) {
+      const n = parseInt(a.slice(6), 10); const r = die(n); last = null;
+      return show(r, a.slice(5), `Plain ${a.slice(5)}`, `${a.slice(5)}: ${r}`);
+    }
+  }
+
+  // ---------- songs in progress ----------
+  const PER_ROUND = ["Healing", "Dancing", "Sleep"];
+  function healPulse() {
+    const hp0 = S.res.hp, pe0 = S.res.pe;
+    S.res.hp = Math.min(MAX.hp, S.res.hp + 2);
+    if (S.dance) S.res.pe = Math.min(MAX.pe, S.res.pe + 1);
+    save(); renderRes();
+    return `+${S.res.hp - hp0} HP${S.dance ? `, +${S.res.pe - pe0} PE (Dance)` : ""}`;
+  }
+  function stopSong(why) {
+    if (!S.song) return;
+    const n = S.song; S.song = null; S.songRounds = 0; save(); renderAll(); last = null;
+    show("♪", `Songs of ${n} ended`, `${why}.`, `${n} ended (${why.toLowerCase()})`);
+  }
+
+  // ---------- events ----------
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button, input");
+    if (!t) return;
+    if (t.dataset.act) return act(t.dataset.act);
+    if (t.id === "stopsong") return stopSong("Stopped singing");
+    if (t.dataset.tog) {
+      const k = t.dataset.tog;
+      if (k === "advNext") { if (!S.advUsed || S.advNext) S.advNext = !S.advNext; else { S.advUsed = false; S.advNext = true; } }
+      else S[k] = !S[k];
+      if (k === "dance") S.danceLeft = S.dance ? 5 : 0;
+      if (k === "insight") S.res.ki = Math.min(S.res.ki, D().kiMax);
+      save(); renderAll(); renderRes(); return;
+    }
+    if (t.dataset.wound !== undefined) { S.wound = +t.dataset.wound; save(); renderAll(); return; }
+    if (t.dataset.mil !== undefined) { S.mil = +t.dataset.mil; save(); renderAll(); return; }
+    if (t.dataset.tab) { S.tab = t.dataset.tab; save(); renderTabs(); return; }
+    if (t.dataset.res) {
+      const k = t.dataset.res; const max = k === "ki" ? D().kiMax : MAX[k];
+      S.res[k] = Math.max(k === "san" ? -MAX.san : 0, S.res[k] + +t.dataset.d); if (max) S.res[k] = Math.min(max, S.res[k]);
+      save(); renderRes(); renderAll(); return;
+    }
+    if (t.id === "stance") { S.stance = t.checked; save(); return; }
+    if (t.id === "next") {
+      S.round++; S.used = { dodge: 0, parry: 0, block: 0 };
+      const hadKiDef = S.kiDef; S.kiUsed = null; S.kiDef = false;
+      let msg = `Round ${S.round}: defenses and Basic Ki reset.${hadKiDef ? " Ki defense has ended." : ""}`;
+      if (S.dance) { S.danceLeft--; if (S.danceLeft <= 0) { S.dance = false; S.danceLeft = 0; msg += " Dance has ended: renew it (Movement + 2 PE)."; } else msg += ` Dance: ${S.danceLeft} rounds left.`; }
+      if (S.song === "Dancing" && !S.dance) { msg += " Songs of Dancing ended with the Dance."; S.song = null; }
+      const asNow = S.song === "War" && S.dance;
+      if (asNow && !S.warAS) msg += " War + Dance: +1 single attack pass from this round.";
+      S.warAS = asNow;
+      if (S.song) {
+        S.songRounds = (S.songRounds || 0) + 1;
+        msg += ` ♪ ${S.song} continues (Free Action).`;
+        if (PER_ROUND.includes(S.song)) {
+          if (S.autoPay && S.res.me < 1) { msg += ` Not enough ME: ${S.song} ends.`; S.song = null; }
+          else {
+            msg += pay({ me: 1 }).replace(" · Paid", " Upkeep");
+            if (S.song === "Healing") msg += ` Healing pulse: ${healPulse()}.`;
+          }
+        } else if (S.songRounds % 10 === 0) {
+          if (S.autoPay && S.res.me < 1) { msg += ` Not enough ME: ${S.song} ends.`; S.song = null; }
+          else msg += pay({ me: 1 }).replace(" · Paid", " One minute (10 rounds) passed, upkeep");
+        } else msg += ` Upkeep 1 ME every 10 rounds (next in ${10 - (S.songRounds % 10)}).`;
+      }
+      save(); renderAll(); renderRes(); last = null; show(S.round, "Next round", msg, msg); return;
+    }
+    if (t.id === "newfight") {
+      S.round = 1; S.used = { dodge: 0, parry: 0, block: 0 }; S.dance = false; S.danceLeft = 0; S.song = null; S.kiDef = false; S.advUsed = false; S.advNext = false; S.halfUsed = false; S.ignoreNext = false; S.kiUsed = null; S.warAS = false;
+      save(); renderAll(); last = null; show("1", "New fight", "Round 1. Defenses, Dance, the active song and Adventurer +20 are reset. Resources are kept.", "New fight"); return;
+    }
+    if (t.id === "luck") {
+      if (!last || S.res.luck <= 0) return;
+      S.res.luck--; save(); renderRes();
+      const d2 = die(20), d1 = last.d;
+      const better = last.kind === "high" ? Math.max(d1, d2) : Math.min(d1, d2);
+      const pre = `Luck: ${d1} → rerolled ${d2}, keep ${better}. `;
+      const keep = last; last = null;
+      if (keep.kind === "high") {
+        const tot = better + keep.mod;
+        show(tot, keep.name + " (Luck)", `${pre}d20 <b class="num">${better}</b> ${sgn(keep.mod)} = <b class="num">${tot}</b>${keep.extra}`, `${keep.name} (Luck reroll): ${d1}→${d2}, keep ${better} → ${tot}`);
+      } else renderUnder(keep.name + " (Luck)", keep.mod, better, keep.extra, pre);
+      document.getElementById("luck").disabled = true;
+      return;
+    }
+    if (t.id === "copy") {
+      const txt = lastText ? `Aslan — ${lastText}` : "";
+      if (!txt) return;
+      const done = () => { t.textContent = "Copied"; setTimeout(() => (t.textContent = "Copy for Discord"), 1400); };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(done, () => fallback(txt, done));
+      else fallback(txt, done);
+      return;
+    }
+    if (t.id === "clearlog") { logItems.length = 0; renderLog(); return; }
+    if (t.id === "r-reset" || t.id === "r-long" || t.id === "r-short") {
+      const x = D(); last = null;
+      const endFight = () => { S.song = null; S.dance = false; S.danceLeft = 0; S.kiDef = false; S.round = 1; S.used = { dodge: 0, parry: 0, block: 0 }; S.halfUsed = false; S.ignoreNext = false; S.kiUsed = null; S.warAS = false; };
+      if (t.id === "r-reset") {
+        Object.assign(S.res, { hp: MAX.hp, lp: MAX.lp, pe: MAX.pe, me: MAX.me, ki: x.kiMax, void: MAX.void });
+        endFight(); save(); renderAll(); renderRes();
+        return show("↺", "Reset all to max", "HP 17, LP 19, PE 19, ME 212, Ki and Void to max. Luck and Corruption are not touched.", "Reset all to max");
+      }
+      if (t.id === "r-long") {
+        const was = { ...S.res };
+        S.res.hp = MAX.hp; S.res.pe = MAX.pe; S.res.ki = x.kiMax;
+        const meGain = Math.min(MAX.me - S.res.me, x.wisMod);
+        S.res.me += meGain;
+        let ins = "";
+        if (S.insight) { S.res.ki = Math.max(0, S.res.ki - 2); ins = " Insight renewed: −2 Ki."; }
+        endFight(); S.advUsed = false; S.advNext = false; save(); renderAll(); renderRes();
+        return show("☾", "Long rest", `HP ${was.hp}→${S.res.hp}, PE ${was.pe}→${S.res.pe}, Ki ${was.ki}→${S.res.ki} (rest + meditation).${ins} Fatigue gone.`
+          + ` ME ${was.me}→${S.res.me} (+WIS modifier ${x.wisMod}, DM ruling).`
+          + `<br><span class="note">LP does not come back with rest: Light band 1 LP per day, Serious 1 per 3 days, Critical needs care.</span>`,
+          `Long rest: HP ${S.res.hp}, PE ${S.res.pe}, Ki ${S.res.ki}, ME ${S.res.me} (+${meGain})`);
+      }
+      const dice = roll(10, 6); const missing = MAX.hp - S.res.hp;
+      const hpGain = Math.max(0, Math.min(missing, sum(dice) + 4));
+      S.res.hp += hpGain;
+      const peSel = document.getElementById("r-pe").value; let peRoll = "";
+      let peGain;
+      if (peSel === "full") peGain = MAX.pe - S.res.pe;
+      else { const r = roll(+peSel, 6); peRoll = ` (${peSel}d6: ${r.join("+")})`; peGain = Math.min(MAX.pe - S.res.pe, sum(r)); }
+      S.res.pe += peGain;
+      endFight(); save(); renderAll(); renderRes();
+      return show("+" + hpGain, "Short rest",
+        `HP: 10d6 (${dice.join("+")}) +4 CON = ${sum(dice) + 4}, gained <b class="num">${hpGain}</b> (missing was ${missing}). PE +${peGain}${peRoll}.<br><span class="note">The DM picks the PE amount for a short rest: 1d6, 2d6 or all. LP and ME do not return.</span>`,
+        `Short rest: +${hpGain} HP, +${peGain} PE`);
+    }
+  });
+  document.addEventListener("input", (e) => {
+    if (["dmgin", "tdef", "tdr", "eatk", "edmg"].includes(e.target.id)) {
+      const v = parseInt(e.target.value, 10); S[e.target.id] = Number.isFinite(v) ? v : null; save();
+    }
+  });
+  document.addEventListener("change", (e) => {
+    if (e.target.id === "ebab" || e.target.id === "eext") {
+      S[e.target.id] = parseInt(e.target.value, 10) || 0; save(); renderTabs();
+    }
+  });
+  function fallback(txt, done) {
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) {} ta.remove();
+  }
+
+  renderAll(); renderRes(); renderLog();
+  document.getElementById("luck").disabled = true;
+})();
+</script>
+
+</html>
