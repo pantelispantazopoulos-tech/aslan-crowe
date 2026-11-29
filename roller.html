@@ -145,6 +145,19 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
   .round { margin-left: 0; }
   .result .big { font-size: 2rem; }
 }
+#picker { position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / .45); display: flex; align-items: flex-end; justify-content: center; }
+#picker[hidden] { display: none; }
+.pk-card { background: var(--surface); color: var(--ink); width: min(560px, 100%); border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgb(0 0 0 / .3); }
+.pk-title { font-weight: 600; font-size: 1.05rem; }
+.pk-sub { color: var(--muted); font-size: .9rem; margin: 2px 0 12px; }
+.pk-grid { display: grid; gap: 8px; }
+.pk-grid button { min-height: 60px; font: 600 1.6rem/1 var(--mono); border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); touch-action: manipulation; }
+.pk-grid button:active { background: var(--accent); color: #fff; }
+.pk-grid button.max { border-color: var(--good); color: var(--good); }
+.pk-grid button.min { border-color: var(--bad); color: var(--bad); }
+.pk-acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+.pk-acts button { min-height: 52px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); font-size: .9rem; touch-action: manipulation; }
+.pk-acts .pk-cancel { color: var(--bad); border-color: var(--bad); }
 </style>
 
 <div class="wrap">
@@ -185,6 +198,7 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
     <ol id="log"></ol>
   </section>
 </div>
+<div id="picker" hidden></div>
 
 <script>
 (() => {
@@ -207,28 +221,17 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
 
   // ---------- dice ----------
   const rng = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % n); };
-  // "My dice": ask for the physical result; Cancel/empty = let the app roll that one.
-  const ask = (msg) => { try { return window.prompt(msg, ""); } catch (e) { return null; } };
+  // "My dice": the action pauses at each die, the picker collects the face, then the action
+  // re-runs from a state snapshot with the collected faces fed back in order.
+  let replay = null;
   const die = (n, label = "") => {
-    if (!S.manual) return rng(n);
-    for (;;) {
-      const v = ask(`${label ? label + " · " : ""}Your d${n}? (1–${n}, Cancel = app rolls)`);
-      if (v === null || v.trim() === "") return rng(n);
-      const k = parseInt(v, 10);
-      if (k >= 1 && k <= n) return k;
-    }
+    if (!S.manual || !replay) return rng(n);
+    if (replay.i < replay.vals.length) return replay.vals[replay.i++];
+    if (replay.auto) { const v = rng(n); replay.vals.push(v); replay.i++; return v; }
+    throw { needDie: { n, label } };
   };
-  const roll = (count, sides, label = "") => {
-    if (!S.manual) return Array.from({ length: count }, () => rng(sides));
-    if (count === 1) return [die(sides, label)];
-    for (;;) {
-      const v = ask(`${label ? label + " · " : ""}Your ${count}d${sides}: the total, or each die with spaces (Cancel = app rolls)`);
-      if (v === null || v.trim() === "") return Array.from({ length: count }, () => rng(sides));
-      const parts = v.trim().split(/[\s,+]+/).map((x) => parseInt(x, 10));
-      if (parts.length === count && parts.every((k) => k >= 1 && k <= sides)) return parts;
-      if (parts.length === 1 && parts[0] >= count && parts[0] <= count * sides) return [parts[0]];
-    }
-  };
+  const roll = (count, sides, label = "") => Array.from({ length: count },
+    (_, j) => die(sides, count > 1 ? `${label} · die ${j + 1} of ${count}` : label));
   const sum = (a) => a.reduce((x, y) => x + y, 0);
   const sgn = (n) => (n >= 0 ? "+" + n : "−" + Math.abs(n));
 
@@ -866,9 +869,46 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
   }
 
   // ---------- events ----------
-  document.addEventListener("click", (e) => {
+  function run(fn) {
+    if (!S.manual) return fn();
+    if (!replay) replay = { vals: [], i: 0, auto: false, fn, snap: structuredClone(S), last };
+    replay.i = 0;
+    try { fn(); closePicker(); replay = null; }
+    catch (err) {
+      if (!err || !err.needDie) { replay = null; closePicker(); throw err; }
+      S = structuredClone(replay.snap); last = replay.last; save(); renderAll(); renderRes();
+      openPicker(err.needDie);
+    }
+  }
+  const pk = document.getElementById("picker");
+  function openPicker({ n, label }) {
+    const cols = n === 20 ? 5 : n === 10 ? 5 : 3;
+    pk.innerHTML = `<div class="pk-card" role="dialog" aria-modal="true" aria-label="Pick your die">
+      <div class="pk-title">${esc(label || "Roll")}</div>
+      <div class="pk-sub">Tap what your d${n} shows${replay.vals.length ? ` · ${replay.vals.length} entered` : ""}</div>
+      <div class="pk-grid" style="grid-template-columns:repeat(${cols},1fr)">${Array.from({ length: n }, (_, k) =>
+        `<button type="button" class="pk-n${k + 1 === n ? " max" : k === 0 ? " min" : ""}" data-pick="${k + 1}">${k + 1}</button>`).join("")}</div>
+      <div class="pk-acts"><button type="button" data-pick="app">App rolls this one</button><button type="button" data-pick="rest">App rolls the rest</button><button type="button" data-pick="cancel" class="pk-cancel">Cancel</button></div>
+    </div>`;
+    pk.hidden = false;
+    pk.dataset.n = n;
+  }
+  function closePicker() { pk.hidden = true; pk.innerHTML = ""; }
+  pk.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const b = e.target.closest("[data-pick]");
+    if (!b || !replay) return;
+    const v = b.dataset.pick;
+    if (v === "cancel") { replay = null; closePicker(); return; }
+    if (v === "app") replay.vals.push(rng(+pk.dataset.n));
+    else if (v === "rest") replay.auto = true;
+    else replay.vals.push(+v);
+    run(replay.fn);
+  });
+  document.addEventListener("click", (e) => run(() => onClick(e)));
+  function onClick(e) {
     const t = e.target.closest("button, input");
-    if (!t) return;
+    if (!t || t.closest("#picker")) return;
     if (t.dataset.act) return act(t.dataset.act);
     if (t.id === "stopsong") return stopSong("Stopped singing");
     if (t.dataset.tog) {
@@ -967,14 +1007,14 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
       const peSel = document.getElementById("r-pe").value; let peRoll = "";
       let peGain;
       if (peSel === "full") peGain = MAX.pe - S.res.pe;
-      else { const r = roll(+peSel, 6); peRoll = ` (${peSel}d6: ${r.join("+")})`; peGain = Math.min(MAX.pe - S.res.pe, sum(r)); }
+      else { const r = roll(+peSel, 6, "Short rest PE"); peRoll = ` (${peSel}d6: ${r.join("+")})`; peGain = Math.min(MAX.pe - S.res.pe, sum(r)); }
       S.res.pe += peGain;
       endFight(); save(); renderAll(); renderRes();
       return show("+" + hpGain, "Short rest",
         `HP: 10d6 (${dice.join("+")}) +4 CON = ${sum(dice) + 4}, gained <b class="num">${hpGain}</b> (missing was ${missing}). PE +${peGain}${peRoll}.<br><span class="note">The DM picks the PE amount for a short rest: 1d6, 2d6 or all. LP and ME do not return.</span>`,
         `Short rest: +${hpGain} HP, +${peGain} PE`);
     }
-  });
+  }
   document.addEventListener("input", (e) => {
     if (["dmgin", "tdef", "tdr", "eatk", "edmg"].includes(e.target.id)) {
       const v = parseInt(e.target.value, 10); S[e.target.id] = Number.isFinite(v) ? v : null; save();
