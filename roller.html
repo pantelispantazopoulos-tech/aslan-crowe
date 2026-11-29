@@ -486,7 +486,7 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
         <h2>Direct notes</h2>
         <div class="grid">
           ${btn("cmajor", "C Major", (S.harp ? "4d6+18" : "4d6+12"), `Main · 2 PE · 60 ft · Fort ${x.dc} half`)}
-          ${btn("baug", "B Aug. Sixth", (S.harp ? "4d6+18" : "4d6+12"), `Main · 4 PE · 120 ft radius · hits allies`)}
+          ${btn("baug", "B Aug. Sixth", (S.harp ? "4d6+18" : "4d6+12"), S.song === "Countersong" ? `Blocked: Countersong is running (DM ruling)` : `Main · 4 PE · 120 ft radius · hits allies`)}
         </div>
       </div>
       <div class="group">
@@ -771,6 +771,7 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
     }
     if (a === "nonlethal") return strikes([1], "Nonlethal strike", {}, true);
     if (a === "cmajor") return directNote("C Major", 2, "60 ft, one target");
+    if (a === "baug" && S.song === "Countersong") { last = null; return show("✕", "B Augmented Sixth blocked", "Countersong is running: it cancels B Augmented Sixth completely, even beyond 60 ft (DM ruling). Stop Countersong first. No PE spent.", "B Aug. Sixth blocked by Countersong (DM ruling)"); }
     if (a === "baug") return directNote("B Augmented Sixth", 4, "120 ft radius, every other creature");
     if (a === "init") return high("Initiative", 6);
     if (a === "bow") return high("Bow shot", x.bow, ` <span class="note">· damage = weapon profile + Margin</span>`);
