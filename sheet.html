@@ -82,6 +82,8 @@ details.d > summary .n .fx b { font-weight: 600; }
 details.d > summary .n .fx .tag { display: inline-block; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; border-radius: 6px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); }
 details.d > summary .n .fx .tag.dn { color: var(--good); border-color: var(--good); }
 details.d > summary .n .fx .tag.hp { color: var(--brass); border-color: var(--brass); }
+details.d > summary .n .fx .tag.io { color: var(--muted); }
+.cs-h { margin: 16px 0 8px; font-size: 1.05rem; }
 </style>
 </head>
 <body>
@@ -91,12 +93,39 @@ details.d > summary .n .fx .tag.hp { color: var(--brass); border-color: var(--br
   <div class="links"><a href="./">← Home</a><a href="roller.html">🎲 Roller</a><a href="Aslan%20Crowe%20-%20Character%20Sheet.pdf">📜 Full PDF</a></div>
 </header>
 <nav><div class="in">
-  <a href="#res">Resources</a><a href="#attr">Attributes</a><a href="#combat">Combat</a><a href="#saves">Saves</a>
+  <a href="#cheat">Cheat sheet</a><a href="#res">Resources</a><a href="#attr">Attributes</a><a href="#combat">Combat</a><a href="#saves">Saves</a>
   <a href="#ki">Ki &amp; White Swan</a><a href="#songs">Songs</a><a href="#talents">Talents</a><a href="#skills">Skills</a>
   <a href="#inv">Inventory</a><a href="#notes">Notes</a><a href="#xp">XP</a>
 </div></nav>
 <main>
 <div class="expand" style="margin-top:12px"><button type="button" id="openall">Open all</button><button type="button" id="closeall">Close all</button></div>
+
+<section id="cheat">
+  <h2>Cheat sheet</h2>
+<h3 class="cs-h">Round routine · "War Dance" (voice)</h3>
+<details class="d"><summary><div class="n">Round 0<span class="fx"><b>Start Song</b> (Main Action)</span></div><div class="v">2 ME</div></summary><div class="body"><p>Round 0 allows Movement or one Main Action, never a Full Attack. No Round 0? In Round 1 start the Song (Main) and Dance (Movement), and begin Full Attacks in Round 2.</p></div></details>
+<details class="d"><summary><div class="n">Round 1<span class="fx"><b>Dance</b> + <b>Full Attack</b> + <b>Ki pass</b> = 4 hits</span><span class="fx">Keep the Song (Free Action)</span></div><div class="v">3 PE<small>1 Ki</small></div></summary><div class="body"><p>Dance with Movement (2 PE), Jujutsu Full Attack with the Main Action (1 PE), and 1 Ki for the paired pass: 4 strikes. Maintain the Song with the Free Action.</p></div></details>
+<details class="d"><summary><div class="n">Round 2+<span class="fx">Full Attack + Ki = 4 hits. Move or Tumble</span><span class="fx"><span class="tag dn">War</span>with Dance <b>+1 hit</b> = 5</span></div><div class="v">1 PE<small>1 Ki</small></div></summary><div class="body"><p>Keep at least 1 Ki or Tekken switches off. The Full Attack cap is 5 strikes unless Hasted (DM).</p></div></details>
+<details class="d"><summary><div class="n">Every 5th round<span class="fx"><b>Renew Dance</b> before it runs out</span></div><div class="v">2 PE</div></summary><div class="body"><p>Renew with Movement and another 2 PE before the 5 rounds end.</p></div></details>
+<h3 class="cs-h">Pick the song</h3>
+<details class="d"><summary><div class="n">Default → War<span class="fx">Everyone <b>+4 Attack</b></span><span class="fx"><span class="tag dn">Dance</span><b>+4 Defense</b>, <b>+1 hit</b></span></div></summary><div class="body"><p>Aslan and allies +4 Morale Attack (harp +5). With Dance also +4 all Defenses and +1 Attack Speed from the next round.</p></div></details>
+<details class="d"><summary><div class="n">Enemy casters → Antimagic<span class="fx">Their caster level <b>−10</b></span><span class="fx"><span class="tag dn">Dance</span><b>Will 27</b> before every cast</span></div></summary><div class="body"><p>Run it with Dance so every cast needs a Will save first.</p></div></details>
+<details class="d"><summary><div class="n">Many attackers → Sleep<span class="fx">They lose <b>1 attack</b>, PE actions <b>+1</b></span><span class="fx"><span class="tag dn">Dance</span>they can <b>fall asleep</b></span></div></summary><div class="body"><p>Enemies only. Will 27 (harp 30).</p></div></details>
+<details class="d"><summary><div class="n">Melee swarm → Dancing<span class="fx">Will 27 or they <b>lose Movement</b></span></div></summary><div class="body"><p>Needs Dance first: Dance in Round 0, Song in Round 1 (no attacks that round).</p></div></details>
+<details class="d warn"><summary><div class="n">Enemy bard / sonic → Countersong<span class="fx">Cancel their Song, sonic <b>−10d6</b></span><span class="fx">Blocks your B Aug. Sixth</span></div></summary><div class="body"><p>Opposed d20 + 27 (harp +32); a tie keeps theirs.</p></div></details>
+<details class="d"><summary><div class="n">Long fight → Healing<span class="fx"><b>+2 HP</b>/round to all</span><span class="fx"><span class="tag dn">Dance</span><b>+1 PE</b>/round</span></div></summary><div class="body"><p>Heals enemies who hear it too.</p></div></details>
+<details class="d"><summary><div class="n">Out of reach / clumped → C Major / B Aug.<span class="fx">Notes instead of a Full Attack</span></div></summary><div class="body"><p>C Major: 1 target, 60 ft, 2 PE. B Aug. Sixth: 120 ft radius, hits allies, 4 PE. Not B Aug. while Countersong runs.</p></div></details>
+<h3 class="cs-h">Defenses by state</h3>
+<div class="rows"><div class="rowhead"><span>State</span><span>Dodge · Parry · Block</span></div><div class="row"><div class="n">Jujutsu, Tekken off</div><div class="v" style="font-size:1.05rem">17 · 16 · 13</div></div><div class="row"><div class="n">Tekken, Insight off</div><div class="v" style="font-size:1.05rem">22 · 23 · 15</div></div><div class="row"><div class="n">Tekken + Insight</div><div class="v" style="font-size:1.05rem">23 · 24 · 15</div></div><div class="row"><div class="n">+ Dance (or Ki defense)</div><div class="v" style="font-size:1.05rem">27 · 24 · 15</div></div><div class="row"><div class="n">+ Dance + Songs of War</div><div class="v" style="font-size:1.05rem">31 · 28 · 19</div></div></div>
+<h3 class="cs-h">Hits per round</h3>
+<div class="rows"><div class="row"><div class="n"><b>1</b> · Single attack (Main Action)</div><div class="v" style="font-size:1rem">—</div></div><div class="row"><div class="n"><b>2</b> · Full Attack, one paired pass</div><div class="v" style="font-size:1rem">1 PE</div></div><div class="row"><div class="n"><b>4</b> · Full Attack + Ki paired pass</div><div class="v" style="font-size:1rem">1 PE + 1 Ki</div></div><div class="row"><div class="n"><b>5</b> · + War with Dance (next round)</div><div class="v" style="font-size:1rem">same</div></div><div class="row"><div class="n"><b>6–7</b> · Lightning Fists (cap 5 unless Haste)</div><div class="v" style="font-size:1rem">+1 Ki</div></div></div>
+<h3 class="cs-h">Resource budget</h3>
+<details class="d"><summary><div class="n">Ki 14 after Insight<span class="fx">1 per paired pass; keep 1 for Tekken</span></div><div class="v">~13<small>rounds</small></div></summary><div class="body"><p>Insight costs 2 Ki at the start of the day. Ki returns after 8 h rest + meditation.</p></div></details>
+<details class="d"><summary><div class="n">PE 19<span class="fx">Full Attack 1/round, Dance 2 per 5 rounds, notes 2–4</span></div><div class="v">~12<small>rounds</small></div></summary><div class="body"><p>Disarm and interception cost 1 PE each. At 0 PE: Exhausted, −6 to everything.</p></div></details>
+<details class="d"><summary><div class="n">ME 212<span class="fx">Songs 2–4 to start, small upkeep. True song <b>20 ME/round</b></span></div><div class="v">day</div></summary><div class="body"><p>Ordinary songs last the whole day; about 10 rounds of a true song.</p></div></details>
+<h3 class="cs-h">Remember</h3>
+<div class="card"><ul class="tight"><li><b>Voice</b> keeps both hands free but <b>no speech</b> (no warnings or orders).</li><li>Picking <b>another Job's Class Mastery</b> ends Song and Dance. Jujutsu is not a Job Mastery.</li><li>A direct note locks Bard Mastery for that round and uses the Main Action.</li><li><b>Corruption 6:</b> drops only by not using the harp, no wishes of the Stone, resisting its pull. Prefer voice.</li><li><b>Songs of War includes Aslan</b> (DM ruling).</li><li><b>Full Attack cap 5</b> unless Hasted; <b>B Aug. Sixth not with Countersong</b> (DM).</li><li><b>Adventurer +20</b> once per battle, one damage roll.</li></ul></div>
+</section>
 
 <section id="res">
   <h2>Resources</h2>
@@ -241,16 +270,24 @@ details.d > summary .n .fx .tag.hp { color: var(--brass); border-color: var(--br
 
 <section id="skills">
   <h2>Skills <span class="pill">roll ≤ value</span></h2>
-  <div class="rows">
-    <div class="rowhead"><span>Skill</span><span>Insight on / off</span></div>
-    <div class="row"><div class="n">Acrobatics · Forgery · Locks · Ride · Seamanship · Stealth<small>DEX</small></div><div class="v">22</div></div>
-    <div class="row"><div class="n">Bluff · Diplomacy · Etiquette · Performance<small>CHA · Bluff 26 with Dance</small></div><div class="v">22</div></div>
-    <div class="row"><div class="n">Perception · Sense Motive · Survival<small>WIS</small></div><div class="v">22<small>20 off</small></div></div>
-    <div class="row"><div class="n">Investigation · Cryptography · Linguistics · Navigation<small>INT</small></div><div class="v">17<small>15 off</small></div></div>
-    <div class="row"><div class="n">Knowledge: Arts, Local Zhenshi, Taslamar, Forensics, Theology, Nobility, Scouts, History, Astronomy, Arcana · Bardic Lore<small>INT</small></div><div class="v">17<small>15 off</small></div></div>
-    <div class="row"><div class="n">Sincerity · Interrogation · Meditation · Iaijutsu<small>by method's attribute</small></div><div class="v">var.</div></div>
-  </div>
-  <div class="card"><p class="note">Languages: Taslamaran · Zhenshi · Krishnan · Uxmaln · Sign Language</p></div>
+<div class="card"><p class="note">Roll <b>d20 ≤ the number</b>. Values with Insight active; the grey tag shows Insight off.</p></div>
+<details class="d"><summary><div class="n">Acrobatics<span class="fx">Tumbling past enemies, balance, falls</span></div><div class="v">22<small>DEX</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p><p>Used for Tumbling: one check for the whole threatened route, 22 + BAB 10 − highest enemy BAB − 2 per extra enemy. Success = no attacks of opportunity from moving.</p></div></details>
+<details class="d"><summary><div class="n">Perception<span class="fx">Spot ambushes, hidden things, sounds</span><span class="fx"><span class="tag io">No Insight</span>20</span></div><div class="v">22<small>WIS</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p></div></details>
+<details class="d"><summary><div class="n">Sense Motive<span class="fx">Catch lies and feints, read intentions</span><span class="fx"><span class="tag io">No Insight</span>20</span></div><div class="v">22<small>WIS</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p></div></details>
+<details class="d"><summary><div class="n">Survival<span class="fx">Tracking, wilderness</span><span class="fx"><span class="tag io">No Insight</span>20</span></div><div class="v">22<small>WIS</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p><p>Tracking: briefly scan a usable trail; in combat it uses a Main Action. A found trail can be followed at walking/riding speed.</p></div></details>
+<details class="d"><summary><div class="n">Stealth<span class="fx">Move unseen. <b>Sneak:</b> auto-success vs unwary out of sight</span></div><div class="v">22<small>DEX</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p><p>Sneak: automatically succeed against creatures not actively on guard while outside their immediate line of sight. Does not itself provide Hide.</p></div></details>
+<details class="d"><summary><div class="n">Bluff<span class="fx">Lie, feint, misdirect</span><span class="fx"><span class="tag dn">Dance</span><b>26</b></span></div><div class="v">22<small>CHA</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p><p>Dance gives +4 Bluff while active.</p></div></details>
+<details class="d"><summary><div class="n">Diplomacy · Etiquette<span class="fx">Negotiate, parley, court manners</span></div><div class="v">22<small>CHA</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p><p>Performer's Welcome: +4 on CHA checks with performers, audiences, patrons and establishments that host them.</p></div></details>
+<details class="d"><summary><div class="n">Performance<span class="fx">Harp, Dance, Ventriloquism</span></div><div class="v">22<small>CHA</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p></div></details>
+<details class="d"><summary><div class="n">Ride · Seamanship<span class="fx">Mounts, boats</span></div><div class="v">22<small>DEX</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p></div></details>
+<details class="d"><summary><div class="n">Locks and Traps · Forgery<span class="fx">Open locks, disarm traps, fake documents</span></div><div class="v">22<small>DEX</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p></div></details>
+<details class="d"><summary><div class="n">Investigation<span class="fx">Search scenes, piece clues together (Kitsuki)</span><span class="fx"><span class="tag io">No Insight</span>15</span></div><div class="v">17<small>INT</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p><p>Kitsuki Method: investigative training using Investigation and Knowledge skills with the specific circumstances.</p></div></details>
+<details class="d"><summary><div class="n">Cryptography · Linguistics<span class="fx">Codes, unknown scripts and languages</span><span class="fx"><span class="tag io">No Insight</span>15</span></div><div class="v">17<small>INT</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p></div></details>
+<details class="d"><summary><div class="n">Navigation<span class="fx">Find the way, read maps and stars</span><span class="fx"><span class="tag io">No Insight</span>15</span></div><div class="v">17<small>INT</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p></div></details>
+<details class="d"><summary><div class="n">Knowledge<span class="fx">Arts, Local Zhenshi, Taslamar, Forensics, Theology, Nobility, Scouts, History, Astronomy, Arcana</span><span class="fx"><span class="tag io">No Insight</span>15</span></div><div class="v">17<small>INT</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p><p>Travelling Repertoire: +2 on INT checks recalling commonly circulated songs, stories, customs, genealogies and local traditions.</p></div></details>
+<details class="d"><summary><div class="n">Bardic Lore<span class="fx">Recall songs, stories, legends</span><span class="fx"><span class="tag io">No Insight</span>15</span></div><div class="v">17<small>INT</small></div></summary><div class="body"><p>Roll d20 at or below the value, before difficulty and situational modifiers. These are thresholds, not bonuses.</p></div></details>
+<details class="d"><summary><div class="n">Sincerity · Interrogation · Meditation · Iaijutsu<span class="fx">Use the method's own attribute</span></div><div class="v">var.</div></summary><div class="body"><p>Use the governing Attribute of the method chosen. No Skill Mastery included; permitted untrained uses start at half the Attribute, rounded down.</p></div></details>
+<div class="card"><p class="note">Languages: Taslamaran · Zhenshi · Krishnan · Uxmaln · Sign Language</p></div>
 </section>
 
 <section id="inv">
