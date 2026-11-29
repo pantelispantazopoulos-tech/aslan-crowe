@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Aslan Crowe Sheet</title>
+<style>
+:root {
+  --bg: #eef0ee; --surface: #f9faf8; --ink: #1d2430; --muted: #5d6675; --line: #d5dad7;
+  --accent: #8e2330; --accent-soft: #f3e3e5; --good: #2d7a4b; --bad: #9a2a20; --brass: #8a6a1f;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a1f28; --ink: #e8e4da; --muted: #9aa2ad; --line: #2e3540;
+    --accent: #e0707c; --accent-soft: #3a1f25; --good: #6fc08e; --bad: #f08a7e; --brass: #d3b267;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a1f28; --ink: #e8e4da; --muted: #9aa2ad; --line: #2e3540;
+  --accent: #e0707c; --accent-soft: #3a1f25; --good: #6fc08e; --bad: #f08a7e; --brass: #d3b267;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.45 Georgia, "Times New Roman", serif; -webkit-text-size-adjust: 100%; }
+a { color: var(--accent); }
+header.top { padding: 18px 16px 8px; max-width: 760px; margin: 0 auto; }
+header.top h1 { margin: 0; font-size: 1.9rem; letter-spacing: .02em; }
+header.top .sub { color: var(--muted); font-size: .95rem; }
+header.top .links { margin-top: 8px; display: flex; gap: 14px; font-size: .95rem; }
+nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav .in { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; max-width: 760px; margin: 0 auto; scrollbar-width: none; }
+nav .in::-webkit-scrollbar { display: none; }
+nav a { flex: none; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: .95rem; }
+main { max-width: 760px; margin: 0 auto; padding: 8px 16px 48px; }
+section { margin-top: 22px; }
+h2 { font-size: 1.3rem; margin: 0 0 10px; color: var(--accent); }
+h3 { font-size: 1.08rem; margin: 0 0 4px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+.card p { margin: 4px 0 0; }
+.note { color: var(--muted); font-size: .92rem; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px; text-align: center; }
+.tile .k { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tile .v { font: 600 1.7rem/1.15 var(--mono); }
+.tile .s { font-size: .8rem; color: var(--muted); }
+.tile.hot .v { color: var(--accent); }
+.rows { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+.row { display: flex; align-items: baseline; gap: 12px; padding: 11px 16px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row .n { flex: 1; }
+.row .n small { display: block; color: var(--muted); font-size: .88rem; }
+.row .v { font: 600 1.25rem var(--mono); white-space: nowrap; text-align: right; }
+.row .v small { display: block; font: .8rem Georgia, serif; color: var(--muted); }
+.rowhead { padding: 8px 16px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--bg); display: flex; justify-content: space-between; }
+.pill { display: inline-block; font-size: .8rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--muted); margin-left: 4px; }
+.warn { border-left: 4px solid var(--accent); }
+.harp { color: var(--brass); }
+ul.tight { margin: 6px 0 0; padding-left: 20px; }
+ul.tight li { margin: 3px 0; }
+footer { color: var(--muted); font-size: .85rem; text-align: center; padding: 24px 16px 40px; }
+@media (min-width: 560px) { .tiles { grid-template-columns: repeat(5, 1fr); } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Aslan Crowe</h1>
+  <div class="sub">Bard 21 (Master) · Bushi 4 · Taoist Kenshi · White Swan<br>Deathless Half-Elf · Medium · 30 ft · Vanaheim</div>
+  <div class="links"><a href="./">← Home</a><a href="roller.html">🎲 Roller</a><a href="Aslan%20Crowe%20-%20Character%20Sheet.pdf">📜 Full PDF</a></div>
+</header>
+<nav><div class="in">
+  <a href="#res">Resources</a><a href="#attr">Attributes</a><a href="#combat">Combat</a><a href="#saves">Saves</a>
+  <a href="#ki">Ki &amp; White Swan</a><a href="#songs">Songs</a><a href="#talents">Talents</a><a href="#skills">Skills</a>
+  <a href="#inv">Inventory</a><a href="#notes">Notes</a><a href="#xp">XP</a>
+</div></nav>
+<main>
+
+<section id="res">
+  <h2>Resources</h2>
+  <div class="tiles">
+    <div class="tile hot"><div class="k">HP</div><div class="v">17</div><div class="s">unarmored</div></div>
+    <div class="tile hot"><div class="k">LP</div><div class="v">19</div><div class="s">death −10</div></div>
+    <div class="tile hot"><div class="k">PE</div><div class="v">19</div><div class="s">0 = Exhausted −6</div></div>
+    <div class="tile"><div class="k">ME</div><div class="v">212</div><div class="s">+WIS mod / rest</div></div>
+    <div class="tile"><div class="k">Ki</div><div class="v">16</div><div class="s">15 w/o Insight</div></div>
+    <div class="tile"><div class="k">Void</div><div class="v">4</div><div class="s">total</div></div>
+    <div class="tile"><div class="k">Luck</div><div class="v">2</div><div class="s">rerolls / arc</div></div>
+    <div class="tile"><div class="k">Sanity</div><div class="v">16</div><div class="s">roll ≤ 16</div></div>
+    <div class="tile"><div class="k">Corruption</div><div class="v">6</div><div class="s">the Stone</div></div>
+    <div class="tile"><div class="k">Honor</div><div class="v" style="font-size:1.05rem;padding:6px 0">Ordinary</div><div class="s">samurai</div></div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <h3>Assam</h3><p>Honor +1 · Reputation +2 · Standing +1 <span class="note">(separate from samurai Honor)</span></p>
+  </div>
+  <div class="rows">
+    <div class="rowhead"><span>LP wound bands</span><span>penalty</span></div>
+    <div class="row"><div class="n">19–10 LP · Light</div><div class="v">0</div></div>
+    <div class="row"><div class="n">9–5 LP · Serious</div><div class="v">−2</div></div>
+    <div class="row"><div class="n">4–1 LP · Critical<small>no Run; Attack Speed −0.5</small></div><div class="v">−4</div></div>
+    <div class="row"><div class="n">0 LP unconscious · −10 LP death<small>Penalties hit Attack, active Defense, Reflex, checks</small></div><div class="v">—</div></div>
+  </div>
+</section>
+
+<section id="attr">
+  <h2>Attributes</h2>
+  <div class="tiles">
+    <div class="tile"><div class="k">STR</div><div class="v">17</div><div class="s">+3</div></div>
+    <div class="tile"><div class="k">DEX</div><div class="v">22</div><div class="s">+6</div></div>
+    <div class="tile"><div class="k">CON</div><div class="v">19</div><div class="s">+4</div></div>
+    <div class="tile"><div class="k">INT</div><div class="v">17</div><div class="s">+3 · 15 w/o Insight</div></div>
+    <div class="tile"><div class="k">WIS</div><div class="v">22</div><div class="s">+6 · 20 w/o Insight</div></div>
+    <div class="tile"><div class="k">CHA</div><div class="v">22</div><div class="s">+6</div></div>
+    <div class="tile"><div class="k">Luck</div><div class="v">18</div><div class="s">2 rerolls</div></div>
+    <div class="tile"><div class="k">BAB</div><div class="v">10</div><div class="s">cap 10</div></div>
+    <div class="tile"><div class="k">Init</div><div class="v">+6</div><div class="s">&nbsp;</div></div>
+  </div>
+</section>
+
+<section id="combat">
+  <h2>Combat</h2>
+  <div class="rows">
+    <div class="rowhead"><span>Attacks</span><span>attack · damage</span></div>
+    <div class="row"><div class="n">Jujutsu + Tekken<small>Both hands empty, Ki ≥ 1 · Pen 2 · 5 ft · crit 20/×2</small></div><div class="v">+18<small>1d6+3 +Margin</small></div></div>
+    <div class="row"><div class="n">Nonlethal Tekken<small>Deliberate nonlethal −4</small></div><div class="v">+14<small>1d6+3 +Margin</small></div></div>
+    <div class="row"><div class="n">Jujutsu, no Tekken<small>Pen 0</small></div><div class="v">+16<small>1d6+3 +Margin</small></div></div>
+    <div class="row"><div class="n">C Major<small>Main · 2 PE · 60 ft · Fort 27 half <span class="harp">(harp 30)</span></small></div><div class="v">—<small>4d6+12 <span class="harp">/ +18</span></small></div></div>
+    <div class="row"><div class="n">B Augmented Sixth<small>Main · 4 PE · 120 ft radius, hits allies · Fort 27 half</small></div><div class="v">—<small>4d6+12 <span class="harp">/ +18</span></small></div></div>
+    <div class="row"><div class="n">Bow<small>Weapon training</small></div><div class="v">+16</div></div>
+    <div class="row"><div class="n">Sword<small>Unarmored with sword: DR 3 (Honored 7)</small></div><div class="v">+12</div></div>
+  </div>
+  <div class="card warn"><h3>Full Attack schedule</h3>
+    <ul class="tight">
+      <li>Single strike: Main Action, no PE.</li>
+      <li>Full Attack: <b>1 PE</b> → 2 strikes (one paired pass).</li>
+      <li>+1 Ki (Basic Ki): 4 strikes (2 / 2).</li>
+      <li>War + Dance: +1 single pass from the next round.</li>
+      <li><b>Cap 5 strikes</b> per Full Attack, unless Hasted (DM).</li>
+      <li>Margin = Attack − defense, added to damage. Direct notes: no roll, no Margin, no crit.</li>
+      <li class="warn" style="list-style:none;margin-left:-20px;padding-left:16px"><b>B Aug. Sixth does not work while Countersong runs</b> (DM).</li>
+    </ul>
+  </div>
+  <div class="rows">
+    <div class="rowhead"><span>Defenses (Tekken + Insight)</span><span>total</span></div>
+    <div class="row"><div class="n">Dodge<small>10 BAB + 6 DEX + 6 WIS + 1 Enhanced (+4 Dance) · 4 free, then −4/−8/−12</small></div><div class="v">+23<small>+27 Dance</small></div></div>
+    <div class="row"><div class="n">Parry<small>10 + 6 DEX + 2 Tekken + 6 WIS · 2 free (one per hand)</small></div><div class="v">+24</div></div>
+    <div class="row"><div class="n">Block<small>10 + 3 STR + 2 Tekken · 1 free</small></div><div class="v">+15</div></div>
+    <div class="row"><div class="n">Passive Defense</div><div class="v">20</div></div>
+    <div class="row"><div class="n">Magic Protection · DR<small>Empty-hand DR 0</small></div><div class="v">MP 3</div></div>
+  </div>
+  <div class="card"><p class="note">Dance +4 and Ki defense +4 Dodge do not stack. Ki defense = unlimited legal Dodges that round. Military Training: +1 Attack and Defense beside a trained ally, +2 with 3+ in line.</p></div>
+  <div class="rows">
+    <div class="rowhead"><span>PE in combat</span><span>cost</span></div>
+    <div class="row"><div class="n">Halve one hit's damage<small>once per encounter</small></div><div class="v">4 PE</div></div>
+    <div class="row"><div class="n">Subtract 1d6 / 2d6 / 3d6 damage<small>minimum 1</small></div><div class="v">3/6/9</div></div>
+    <div class="row"><div class="n">Ignore one penalty<small>not on Will</small></div><div class="v">1 PE</div></div>
+    <div class="row"><div class="n">Prevent a Mortal Wound</div><div class="v">5 PE</div></div>
+    <div class="row"><div class="n">Disarm (replaces one attack)<small>once/round</small></div><div class="v">1 PE</div></div>
+    <div class="row"><div class="n">Tumbling interception<small>swap with adjacent ally</small></div><div class="v">1 PE</div></div>
+  </div>
+</section>
+
+<section id="saves">
+  <h2>Saves</h2>
+  <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+    <div class="tile"><div class="k">Fortitude</div><div class="v">+12</div><div class="s">4 + 4 CON + 3 + 1</div></div>
+    <div class="tile"><div class="k">Reflex</div><div class="v">+13</div><div class="s">4 + 6 DEX + 3</div></div>
+    <div class="tile"><div class="k">Will</div><div class="v">+13</div><div class="s">+12 w/o Insight</div></div>
+  </div>
+  <div class="card"><p class="note">Roll high d20 + save. Racial +3 Enchantment included. Insight broken: −3 Will until meditation. Sanity: roll ≤ 16; 0 = Shocked; −16 = Unhinged.</p></div>
+</section>
+
+<section id="ki">
+  <h2>Ki &amp; White Swan</h2>
+  <div class="card"><h3>Basic Ki <span class="pill">1 Ki · once/round, pick one</span></h3>
+    <ul class="tight"><li>Paired pass: +2 Jujutsu strikes</li><li>Ki defense: +4 Dodge, unlimited Dodges this round</li><li>Ki speed: +20 ft this round (Free Action at start)</li></ul>
+    <p class="note">Max Ki = WIS mod + 10. Recovers after 8 h rest + meditation. Lost emotional balance = no Ki until meditation (up to 1 h).</p></div>
+  <div class="card"><h3>Tekken – Hands of Steel <span class="pill">Ki ≥ 1</span></h3><p>+2 unarmed Attack, +2 bare-hand Parry/Block, +2 Pen; WIS to Dodge and Parry. Hands count as adamantine. No Ki to maintain.</p></div>
+  <div class="card"><h3>Insight – Rokkan <span class="pill">2 Ki / day</span></h3><p>+2 INT and WIS (17 / 22). Others take −10 Sense Motive on Aslan. Ends on lost composure: −3 Will until meditation.</p></div>
+  <div class="card"><h3>Jujutsu</h3><p>Both hands empty. One paired pass; DEX for Attack/Parry, STR for damage. Counts as armed; unarmed attacks of opportunity.</p></div>
+  <div class="card"><h3>Aligned with the Elements</h3><p>Unarmored with a sword: DR 3; Honored: DR 7.</p></div>
+  <div class="card"><h3>Lightning Fists <span class="pill">learning 4/20 XP</span></h3><p>1 Ki at start of an unarmed Full Attack: +1 paired pass. Parry/Block against these strikes −4. Hands must stay empty; no items or spells that round. Then <b>Breaking Point</b> (20 XP, 2 Ki): smash an object at +4.</p></div>
+  <div class="card"><h3>Void · Honor · Luck</h3><p>Void 4: spend only where a technique allows; Dishonored blocks Void. Honor is set by the DM through conduct (Taoist: humble, patient, no needless violence). Luck: 2 rerolls per story arc, keep the better.</p></div>
+</section>
+
+<section id="songs">
+  <h2>Songs <span class="pill">DC 27</span> <span class="pill harp">harp DC 30</span></h2>
+  <div class="card"><p>Start = Main Action + cost. Maintain = Free Action each round. One Song at a time (+ Dance). 60 ft radius, hearers only. <span class="harp">Harp: Bard level 26, hands stay free, does not end the song (table ruling); each use raises Corruption.</span></p></div>
+  <div class="rows">
+    <div class="rowhead"><span>Song</span><span>start · upkeep</span></div>
+    <div class="row"><div class="n">War<small>+4 Attack to allies and Aslan <span class="harp">(+5)</span>; with Dance also +4 Defense and +1 Attack Speed</small></div><div class="v">2 ME<small>1 / min</small></div></div>
+    <div class="row"><div class="n">Protection<small>allies' worn-armor DR up to +10 <span class="harp">(+13)</span>; Dance: MP 7 <span class="harp">(8)</span></small></div><div class="v">2 ME<small>1 / min</small></div></div>
+    <div class="row"><div class="n">Healing<small>2 HP per pulse to every hearer; Dance +1 PE</small></div><div class="v">2 ME<small>1 / round</small></div></div>
+    <div class="row"><div class="n">Antimagic<small>caster levels −10; Dance: Will 27 before casting</small></div><div class="v">3 ME<small>1 / min</small></div></div>
+    <div class="row"><div class="n">Dancing<small>needs Dance; hearers Will 27 or lose Movement</small></div><div class="v">4 ME<small>1 / round</small></div></div>
+    <div class="row"><div class="n">Sleep<small>Will 27: −1 attack, PE actions +1; with Dance 2nd Will or asleep</small></div><div class="v">4 ME<small>1 / round</small></div></div>
+    <div class="row"><div class="n">Countersong<small>opposed d20 +27 <span class="harp">(+32)</span>; sonic damage −10d6 <span class="harp">(13d6)</span>; blocks B Aug. Sixth</small></div><div class="v">2 ME<small>1 / min</small></div></div>
+  </div>
+  <div class="card"><h3>Dance <span class="pill">Movement · 2 PE · 5 rounds</span></h3><p>+4 Dodge, +4 Bluff. Coexists with one Song. Does not stack with Ki defense.</p></div>
+  <div class="card"><h3>True songs</h3><p><b>First and Last Defense</b> (anti-necromancy) and <b>It's in the Blood</b>: 1 Power Point per round = 20 ME.</p></div>
+</section>
+
+<section id="talents">
+  <h2>Talents</h2>
+  <div class="card"><h3>Persuade <span class="pill">Main · 2 PE + 2 ME</span></h3><p>One reasonable request; Will 27 or it complies. In combat only its next action. Nonmagical.</p></div>
+  <div class="card"><h3>Lore <span class="pill">1 minute touch</span></h3><p>DM checks INT 27 (25 w/o Insight). Impressions of the object's history.</p></div>
+  <div class="card"><h3>Disarm <span class="pill">1 PE · once/round</span></h3><p>Replace one attack. Vs no Disarm: roll ≤ DEX 22. Vs Disarm: opposed, Aslan 32. Fail by 8+ drops your weapon.</p></div>
+  <div class="card"><h3>Tumbling</h3><p>Movement: Acrobatics 22 + 10 − enemy BAB − 2 per extra enemy avoids attacks of opportunity. Interception: 1 PE, swap with an adjacent ally who takes the attack.</p></div>
+  <div class="card"><h3>Adventurer</h3><p>Once per battle: +20 to one damage roll.</p></div>
+  <div class="card"><h3>Sithara's Stigma</h3><p>Prevent a death Aslan perceives; a spectral Sithara attacks for 5 rounds. Refreshes on Sithara's birthday.</p></div>
+  <div class="card"><h3>The Stone</h3><p>+2 STR, +2 CON (permanent). Corruption 6: avoid the harp and wishes to the Stone; each use raises it.</p></div>
+  <div class="card"><h3>Others</h3><ul class="tight">
+    <li>Enhanced Dodge: +1 Dodge; 4 free Dodges</li><li>Skirmish: move 10 ft → ranged +1d6</li><li>Precise Shot · Sneak · Tracking (WIS 22)</li>
+    <li>Military Training · Kitsuki Method · Iaijutsu · Ascetic</li><li>Flyby Attack +4d6 · 3D gear operation</li>
+    <li>Performer's Welcome +4 CHA · Travelling Repertoire +2 INT</li><li>Low-light Vision</li></ul></div>
+</section>
+
+<section id="skills">
+  <h2>Skills <span class="pill">roll ≤ value</span></h2>
+  <div class="rows">
+    <div class="rowhead"><span>Skill</span><span>Insight on / off</span></div>
+    <div class="row"><div class="n">Acrobatics · Forgery · Locks · Ride · Seamanship · Stealth<small>DEX</small></div><div class="v">22</div></div>
+    <div class="row"><div class="n">Bluff · Diplomacy · Etiquette · Performance<small>CHA · Bluff 26 with Dance</small></div><div class="v">22</div></div>
+    <div class="row"><div class="n">Perception · Sense Motive · Survival<small>WIS</small></div><div class="v">22<small>20 off</small></div></div>
+    <div class="row"><div class="n">Investigation · Cryptography · Linguistics · Navigation<small>INT</small></div><div class="v">17<small>15 off</small></div></div>
+    <div class="row"><div class="n">Knowledge: Arts, Local Zhenshi, Taslamar, Forensics, Theology, Nobility, Scouts, History, Astronomy, Arcana · Bardic Lore<small>INT</small></div><div class="v">17<small>15 off</small></div></div>
+    <div class="row"><div class="n">Sincerity · Interrogation · Meditation · Iaijutsu<small>by method's attribute</small></div><div class="v">var.</div></div>
+  </div>
+  <div class="card"><p class="note">Languages: Taslamaran · Zhenshi · Krishnan · Uxmaln · Sign Language</p></div>
+</section>
+
+<section id="inv">
+  <h2>Inventory</h2>
+  <div class="rows">
+    <div class="row"><div class="n">Harp<small>Hands free · +5 Bard level · Corruption</small></div><div class="v">1</div></div>
+    <div class="row"><div class="n">Bow</div><div class="v">1</div></div>
+    <div class="row"><div class="n">Quartermaster's pass (copy 2)<small>Lets Aslan speak with one specific clerk</small></div><div class="v">1</div></div>
+    <div class="row"><div class="n">Letter from Lorens, Lanciel Academy headmaster (copy 2)<small>Lets Aslan ask the QM for the pass</small></div><div class="v">1</div></div>
+    <div class="row"><div class="n">Copy of the exercise<small>Under investigation</small></div><div class="v">2</div></div>
+    <div class="row"><div class="n">Pieces of the original exercise<small>Evidence, keep safe</small></div><div class="v">—</div></div>
+    <div class="row"><div class="n">Clerk's full report<small>Contains 3 false claims (see Notes)</small></div><div class="v">1</div></div>
+    <div class="row"><div class="n">White Swan technique book<small>From the high ranks · teaches Lightning Fists &amp; Breaking Point</small></div><div class="v">1</div></div>
+  </div>
+  <div class="card"><p class="note">Unarmored. STR 17: 130 lb unencumbered, 260 lb max.</p></div>
+</section>
+
+<section id="notes">
+  <h2>Notes</h2>
+  <div class="card warn"><h3>Clerk's report: points that are not true</h3>
+    <ol class="tight"><li>That we showed him no document obliging him to tell us what he knows.</li><li>That Aslan laughed with an evil look while Askeladd intimidated him.</li><li>That we did it in front of his family.</li></ol></div>
+  <div class="card"><h3>Artemis golem (Assam)</h3><p>1,000+ years old, part of the Artemis project; fought in the war of the gods and the Zang. Named by the Krishnan. 100 km/h, huge jumps. Piloted from an inner cockpit (compass, tilt gauge, scope, pressure gauges, voice tube, two tuning knobs).</p></div>
+</section>
+
+<section id="xp">
+  <h2>Advancement</h2>
+  <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+    <div class="tile"><div class="k">XP free</div><div class="v">0</div></div>
+    <div class="tile"><div class="k">Lightning F.</div><div class="v">4/20</div></div>
+    <div class="tile"><div class="k">Bard</div><div class="v">21</div><div class="s">22 needs DM</div></div>
+  </div>
+  <div class="rows" style="margin-top:10px">
+    <div class="rowhead"><span>Next purchase</span><span>XP</span></div>
+    <div class="row"><div class="n">Lightning Fists (remaining)</div><div class="v">16</div></div>
+    <div class="row"><div class="n">Breaking Point</div><div class="v">20</div></div>
+    <div class="row"><div class="n">Reflex 5</div><div class="v">5</div></div>
+    <div class="row"><div class="n">Fortitude 5 · Will 5</div><div class="v">8</div></div>
+    <div class="row"><div class="n">STAT · ART · PE train</div><div class="v">5</div></div>
+  </div>
+  <div class="rows">
+    <div class="rowhead"><span>Recent sessions</span><span>XP</span></div>
+    <div class="row"><div class="n">29 Nov 2026<small>Lightning Fists 4/20</small></div><div class="v">+4</div></div>
+    <div class="row"><div class="n">29 Nov 2026<small>Reflex 4</small></div><div class="v">+4</div></div>
+    <div class="row"><div class="n">8 Nov 2026<small>Will 4, Fortitude 4</small></div><div class="v">+12</div></div>
+    <div class="row"><div class="n">22 Oct 2026<small>Persuade, Reflex 3, WIS +1, CHA +1, Songs of Sleep</small></div><div class="v">+33</div></div>
+  </div>
+</section>
+</main>
+<footer>Mobile summary of the character sheet. The full PDF stays the reference.</footer>
+</body>
+</html>
