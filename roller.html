@@ -206,8 +206,29 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   // ---------- dice ----------
-  const die = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % n); };
-  const roll = (count, sides) => Array.from({ length: count }, () => die(sides));
+  const rng = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % n); };
+  // "My dice": ask for the physical result; Cancel/empty = let the app roll that one.
+  const ask = (msg) => { try { return window.prompt(msg, ""); } catch (e) { return null; } };
+  const die = (n, label = "") => {
+    if (!S.manual) return rng(n);
+    for (;;) {
+      const v = ask(`${label ? label + " · " : ""}Your d${n}? (1–${n}, Cancel = app rolls)`);
+      if (v === null || v.trim() === "") return rng(n);
+      const k = parseInt(v, 10);
+      if (k >= 1 && k <= n) return k;
+    }
+  };
+  const roll = (count, sides, label = "") => {
+    if (!S.manual) return Array.from({ length: count }, () => rng(sides));
+    if (count === 1) return [die(sides, label)];
+    for (;;) {
+      const v = ask(`${label ? label + " · " : ""}Your ${count}d${sides}: the total, or each die with spaces (Cancel = app rolls)`);
+      if (v === null || v.trim() === "") return Array.from({ length: count }, () => rng(sides));
+      const parts = v.trim().split(/[\s,+]+/).map((x) => parseInt(x, 10));
+      if (parts.length === count && parts.every((k) => k >= 1 && k <= sides)) return parts;
+      if (parts.length === 1 && parts[0] >= count && parts[0] <= count * sides) return [parts[0]];
+    }
+  };
   const sum = (a) => a.reduce((x, y) => x + y, 0);
   const sgn = (n) => (n >= 0 ? "+" + n : "−" + Math.abs(n));
 
@@ -282,7 +303,7 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
 
   // roll-high d20 + mod
   function high(name, mod, extra = "", opts = {}) {
-    const d = die(20);
+    const d = die(20, name);
     last = { kind: "high", name, mod, d, extra };
     const tot = d + mod;
     const tag = d === 20 ? ` <span class="crit">Natural 20</span>` : d === 1 ? ` <span class="verdict-bad">Natural 1</span>` : "";
@@ -292,7 +313,7 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
   }
   // roll-under d20 <= threshold
   function under(name, thr, extra = "") {
-    const d = die(20);
+    const d = die(20, name + " (roll under " + thr + ")");
     last = { kind: "under", name, mod: thr, d, extra };
     renderUnder(name, thr, d, extra, "");
   }
@@ -336,12 +357,12 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
         const pi = passOf[i];
         parts.push(`<b>Pass ${pi + 1}</b> <span class="note">${pi === 0 ? "· your initiative" : "· next sweep, top of initiative"}${passes[pi] === 2 ? " · paired (one per hand)" : " · single"}</span>`);
       }
-      const d = die(20), at = d + mod;
+      const d = die(20, `${label}: strike ${i + 1} of ${n}, attack`), at = d + mod;
       const crit = d === 20;
-      const dice = roll(crit ? 2 : 1, 6);
-      let dmg = sum(dice) + 3, note = "";
       let hit = true, margin = 0;
       if (hasDef) { hit = at >= tdef; margin = at - tdef; }
+      const dice = hit ? roll(crit ? 2 : 1, 6, `Strike ${i + 1} hit${crit ? " (crit)" : ""}: damage`) : [0];
+      let dmg = sum(dice) + 3, note = "";
       if (hit && hasDef) dmg += margin;
       if (hit && S.advNext) { dmg += 20; S.advNext = false; S.advUsed = true; note = " +20 Adventurer"; save(); renderAll(); }
       if (hit && dr > 0) {
@@ -363,7 +384,7 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
   }
   function directNote(name, pe, area) {
     const x = D(); const paid = pay({ pe });
-    const dice = roll(4, 6); let dmg = sum(dice) + x.notes, adv = "";
+    const dice = roll(4, 6, name + " damage"); let dmg = sum(dice) + x.notes, adv = "";
     if (S.advNext) { dmg += 20; S.advNext = false; S.advUsed = true; adv = " +20 Adventurer"; save(); renderAll(); }
     last = null;
     show(dmg, name, `4d6 (${dice.join("+")}) +${x.notes}${adv} = <b class="num">${dmg}</b> sonic · Fort <b class="num">${x.dc}</b> halves · ${area}<br><span class="note">No Attack roll, no Margin, no crit. Magic Protection and worn armor's flat DR reduce it.${paid}</span>`,
@@ -639,7 +660,7 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
       (S.song ? `<button type="button" class="chip" id="stopsong" aria-pressed="true" title="Stop singing">♪ ${S.song} · Stop</button>`
               : `<span class="chip" aria-disabled="true">No song</span>`) +
       (S.kiDef ? `<span class="chip" aria-pressed="true" style="background:var(--on);color:var(--on-ink)">Ki defense +4</span>` : "") +
-      t("harp", "Harp", "harp") + t("haste", "Haste") + t("advNext", S.advUsed && !S.advNext ? "Adv. +20 used" : "Adv. +20 next") + t("autoPay", "Pay costs") +
+      t("harp", "Harp", "harp") + t("haste", "Haste") + t("manual", S.manual ? "🎲 My dice: ON" : "🎲 My dice") + t("advNext", S.advUsed && !S.advNext ? "Adv. +20 used" : "Adv. +20 next") + t("autoPay", "Pay costs") +
       `<span class="seg" role="group" aria-label="Military Training"><span>Military</span>${[[0, "off"], [1, "+1 ally"], [2, "+2 line"]].map(([v, l]) => `<button type="button" data-mil="${v}" aria-pressed="${(S.mil || 0) === v}">${l}</button>`).join("")}</span>` +
       (x.EX ? `<span class="chip" style="border-color:var(--bad);color:var(--bad)">Exhausted −6</span>` : "") +
       `<span class="seg" role="group" aria-label="Wound penalty"><span>Wounds</span>${[0, -2, -4].map((w) => `<button type="button" data-wound="${w}" aria-pressed="${S.wound === w}">${w || "0"}</button>`).join("")}</span>` +
@@ -940,7 +961,7 @@ table.songs th { font-weight: 600; color: var(--muted); font-size: .75rem; text-
           + `<br><span class="note">LP does not come back with rest: Light band 1 LP per day, Serious 1 per 3 days, Critical needs care.</span>`,
           `Long rest: HP ${S.res.hp}, PE ${S.res.pe}, Ki ${S.res.ki}, ME ${S.res.me} (+${meGain})`);
       }
-      const dice = roll(10, 6); const missing = MAX.hp - S.res.hp;
+      const dice = roll(10, 6, "Short rest HP"); const missing = MAX.hp - S.res.hp;
       const hpGain = Math.max(0, Math.min(missing, sum(dice) + 4));
       S.res.hp += hpGain;
       const peSel = document.getElementById("r-pe").value; let peRoll = "";
